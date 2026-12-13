@@ -256,7 +256,7 @@
         <button onclick="setFilter('BATCH1')" data-filter="BATCH1" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">第1陣 (6)</button>
         <div class="w-px h-3.5 mx-0.5 shrink-0" style="background-color: var(--border-hairline);"></div>
         <button onclick="setFilter('zigzag-pair')" data-filter="zigzag-pair" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">ジグザグ対 (18・19)</button>
-        <button onclick="setFilter('triangle-pair')" data-filter="triangle-pair" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">三角形対 (09・30)</button>
+        <button onclick="setFilter('triangle-pair')" data-filter="triangle-pair" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">三角形対 (04・30)</button>
         <button onclick="setFilter('konoji-trio')" data-filter="konoji-trio" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">コの字3点組 (21・22・23)</button>
         <button onclick="setFilter('plate-pair')" data-filter="plate-pair" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">同じ版ペア (26a・26b)</button>
       </div>
@@ -579,23 +579,23 @@
         soundProfile: { name: 'Silver Mist Zigzag // LIB-19', kind: 'soft', notes: [261.63, 329.63, 392.0, 493.88, 587.33] }
       },
       {
-        id: 'LIB-09', batch: 2, group: 'triangle-pair', seed: 90, rotation: 0,
-        pairTitle: '三角形の語彙対（密着 vs 分離）', pairMembers: ['LIB-09', 'LIB-30'],
+        id: 'LIB-04', batch: 2, group: 'triangle-pair', seed: 90, rotation: 0,
+        pairTitle: '三角形の語彙対（密着 vs 分離）', pairMembers: ['LIB-04', 'LIB-30'],
         factMotif: 'ピンク〜橙の三角形モザイク',
         factBackRecord: '「2020/3/28 6:58〜」（同じ紙を2回スキャンしたものがもう1枚あり、こちらが主）',
         factRelation: '三角形対：LIB-30 と同じ「三角形」の語彙（別の絵）',
-        aiSignalHeader: '受信ログ LIB-09 // 信号特性：結晶格子・温暖・密着',
+        aiSignalHeader: '受信ログ LIB-04 // 信号特性：結晶格子・温暖・密着',
         aiSignalBody: '隙間なく噛み合う無数の三角形は、恒星表面の結晶構造を写し取った熱分布図のようだ。桃色から橙へと揺らぐ多面体が、角度を変えるたびに異なる光の反射角を返してくる。',
-        soundProfile: { name: 'Warm Facet Lattice // LIB-09', kind: 'warm', notes: [220.0, 277.18, 329.63, 440.0, 554.37] }
+        soundProfile: { name: 'Warm Facet Lattice // LIB-04', kind: 'warm', notes: [220.0, 277.18, 329.63, 440.0, 554.37] }
       },
       {
         id: 'LIB-30', batch: 2, group: 'triangle-pair', seed: 300, rotation: 0,
-        pairTitle: '三角形の語彙対（密着 vs 分離）', pairMembers: ['LIB-09', 'LIB-30'],
-        factMotif: '青・水色・紫の三角形モザイク（密）。LIB-09と同じ「三角形」の語彙で別の絵',
+        pairTitle: '三角形の語彙対（密着 vs 分離）', pairMembers: ['LIB-04', 'LIB-30'],
+        factMotif: '青・水色・紫の三角形モザイク（密）。LIB-04と同じ「三角形」の語彙で別の絵',
         factBackRecord: '「2020/4/22」',
-        factRelation: '三角形対：LIB-09 と同じ「三角形」の語彙（別の絵）',
+        factRelation: '三角形対：LIB-04 と同じ「三角形」の語彙（別の絵）',
         aiSignalHeader: '受信ログ LIB-30 // 信号特性：深海結晶・分離・高圧',
-        aiSignalBody: 'LIB-09の密着した暖色結晶とは対照的に、一つひとつの青い三角片が白い海流を隔てて独立して浮かんでいる。隙間に潜む小さな紫の破片が、低周波の共鳴点として機能しているようだ。',
+        aiSignalBody: 'LIB-04の密着した暖色結晶とは対照的に、一つひとつの青い三角片が白い海流を隔てて独立して浮かんでいる。隙間に潜む小さな紫の破片が、低周波の共鳴点として機能しているようだ。',
         soundProfile: { name: 'Cobalt Shards // LIB-30', kind: 'blue', notes: [174.61, 220.0, 261.63, 329.63, 392.0] }
       },
       {
@@ -857,7 +857,7 @@
         }
         data = { kind: 'lib19', ridges };
       }
-      else if (art.id === 'LIB-09') {
+      else if (art.id === 'LIB-04') {
         // Continuous edge-sharing irregular triangulated mesh (ZERO white gaps)
         const cols = 13, rows = 19;
         const margin = 8;
@@ -909,7 +909,7 @@
             }
           }
         }
-        data = { kind: 'lib09', tris };
+        data = { kind: 'lib04', tris };
       }
       else if (art.id === 'LIB-30') {
         // Individual SEPARATED triangles (NOT edge-sharing!) with crisp white channels between every triangle
@@ -1285,7 +1285,7 @@
           ctx.stroke();
         }
       }
-      else if (geom.kind === 'lib09') {
+      else if (geom.kind === 'lib04') {
         ctx.lineWidth = 0.72;
         ctx.strokeStyle = isDarkBg ? 'rgba(240,220,225,0.45)' : 'rgba(68,54,56,0.72)';
         for (const tr of geom.tris) {
