@@ -275,29 +275,6 @@
       font-weight: 500;
     }
 
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      font-size: 10px;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-    }
-
-    .status-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background-color: var(--status-ready);
-    }
-
-    .status-dot.warn {
-      background-color: var(--status-warn);
-    }
-
     .card-title {
       margin: 0;
       font-size: 16.5px;
@@ -341,18 +318,11 @@
     .card-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 12px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
       font-size: 11px;
-    }
-
-    .file-name {
-      color: var(--text-faint);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
 
     .enter-label {
@@ -415,109 +385,6 @@
       letter-spacing: 0.08em;
     }
 
-    .drawer-btn {
-      appearance: none;
-      background: none;
-      border: none;
-      padding: 4px 0;
-      color: var(--text-muted);
-      font-size: 11px;
-      cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      transition: color 0.2s ease;
-    }
-
-    .drawer-btn:hover {
-      color: var(--accent);
-    }
-
-    /* Inline Path Inspector & Editor Panel */
-    .path-panel {
-      display: none;
-      padding: 18px 20px;
-      border-radius: 14px;
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border);
-      font-size: 12px;
-    }
-
-    .path-panel.open {
-      display: block;
-    }
-
-    .path-panel-note {
-      margin: 0 0 14px;
-      line-height: 1.75;
-      color: var(--text-muted);
-    }
-
-    .path-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .path-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .path-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .path-field label {
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-    }
-
-    .path-field input {
-      width: 100%;
-      background-color: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 11.5px;
-      outline: none;
-    }
-
-    .path-field input:focus {
-      border-color: var(--border-strong);
-    }
-
-    .path-actions {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .action-btn {
-      appearance: none;
-      background-color: var(--badge-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 13px;
-      font-size: 11px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .action-btn:hover {
-      border-color: var(--border-strong);
-      background-color: var(--bg-card-hover);
-    }
   </style>
 </head>
 <body>
@@ -558,7 +425,6 @@
       <main>
         <div class="section-bar mono">
           <span>EXHIBITION ROOMS &amp; INSTALLATIONS (04)</span>
-          <span id="envIndicator">GITHUB PAGES ARCHIVE</span>
         </div>
 
         <div id="roomsGrid" class="rooms-grid"></div>
@@ -579,26 +445,6 @@
 
       <div class="footer-bottom">
         <span class="mono">SIOO+ // COSMIC CIPHER ARCHIVE — Code Reinterpretation (AI-Assisted)</span>
-        <button id="drawerToggleBtn" class="drawer-btn" type="button">
-          展示室リンクパスの確認・調整
-        </button>
-      </div>
-
-      <!-- Inline Path Inspector / Editor Panel -->
-      <div id="pathPanel" class="path-panel" aria-label="展示室リンクパスの確認・調整">
-        <p class="path-panel-note">
-          GitHub Pages上のファイル名が異なる場合は、下記から各展示室のHTMLファイル名を直接編集できます（変更はこのブラウザの localStorage に保存されます）。
-        </p>
-        <div id="pathGrid" class="path-grid"></div>
-        <div class="path-actions">
-          <span class="mono" style="font-size: 10.5px; color: var(--text-faint);">
-            ※ 4番目（ARCHIVE // INITIAL &amp; PILOT）は候補ファイル名を自動探索します
-          </span>
-          <div style="display: flex; gap: 8px;">
-            <button id="resetPathsBtn" class="action-btn" type="button">初期値に戻す</button>
-            <button id="savePathsBtn" class="action-btn" type="button">保存して反映</button>
-          </div>
-        </div>
       </div>
     </footer>
   </div>
@@ -617,9 +463,6 @@
           title: 'ROOM 01 // ARCHIVE v2.1',
           subtitle: '初期14作品アーカイブ（2019–2020）',
           file: 'sioo_cosmic_cipher_archive_v2_1_ai.html',
-          candidates: [
-            'sioo_cosmic_cipher_archive_v2_1_ai.html'
-          ],
           description: '系統A〜Dおよび単独作品の初期14点を収録。額ごとの90°回転鑑賞、裏面記録（SINYA）とAI創作ログの分離表示、環境音シンセサイザーを搭載した基本展示室。',
           tags: ['14 WORKS', '90° ROTATION', 'AMBIENT SYNTH']
         },
@@ -629,9 +472,6 @@
           title: 'ROOM 02 // WAVE 02 (2020.03–06)',
           subtitle: '春〜初夏 12作品統合展示室（対・3点組）',
           file: 'sioo_cosmic_cipher_archive_room_02_wave_02_2020_03_06.html',
-          candidates: [
-            'sioo_cosmic_cipher_archive_room_02_wave_02_2020_03_06.html'
-          ],
           description: '第1陣・第2陣の全12作品を統合。ジグザグ対・三角形対・コの字3点組の即時比較切替と、大画面向けの全画面サイネージモードを備えています。',
           tags: ['12 WORKS', 'PAIRS & TRIOS', 'SIGNAGE MODE']
         },
@@ -641,9 +481,6 @@
           title: 'INSTALLATION // LIB-27 SIGNAGE',
           subtitle: 'LIB-27 単体・全画面デジタルアートサイネージ',
           file: 'lib_27_fullscreen_digital_art_signage_sioo_cosmic_cipher_archive.html',
-          candidates: [
-            'lib_27_fullscreen_digital_art_signage_sioo_cosmic_cipher_archive.html'
-          ],
           description: '縦帯に漂う淡青の円群を43インチTVなどの大画面比率に自動適応させた単体インスタレーション。操作を止めると3秒でUIが消える瞑想空間仕様。',
           tags: ['SINGLE WORK', '16:9 / 9:16 ADAPTIVE', 'AUTO-HIDE UI']
         },
@@ -653,107 +490,38 @@
           title: 'ARCHIVE // INITIAL & PILOT EDITION',
           subtitle: '初期プロトタイプ・パイロット検証版',
           file: 'sioo_cosmic_cipher_archive_room_02_pilot_wave_02_2020_04_06.html',
-          candidates: [
-            'sioo_cosmic_cipher_archive_room_02_pilot_wave_02_2020_04_06.html',
-            'sioo_cosmic_cipher_archive.html',
-            'sioo_cosmic_cipher_archive_v1.html',
-            'sioo_cosmic_cipher_archive_v2.html',
-            'room02-pilot.html'
-          ],
           description: '初期読み込み作品およびパイロット構築版のアーカイブ。アルゴリズムの変遷と初期の表現実験を参照するための記録室です。',
           tags: ['EARLY BUILD', 'PILOT RECORD']
         }
       ];
 
-      var STORAGE_KEY = 'sioo_annex_room_paths_v3';
-      var cardNodes = {}; // id -> { linkEl, fileEl, dotEl, statusTextEl }
-
       /* ========================================================================
-         2. SAFE LOCALSTORAGE HELPERS
+         2. ROOM CARDS
          ======================================================================== */
-      function getOverrides() {
-        try {
-          var raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
-          return raw ? JSON.parse(raw) : {};
-        } catch (e) {
-          return {};
-        }
-      }
-
-      function setOverrides(obj) {
-        try {
-          if (window.localStorage) {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
-          }
-        } catch (e) {}
-      }
-
-      function getCurrentPath(room) {
-        var overrides = getOverrides();
-        if (overrides && typeof overrides[room.id] === 'string' && overrides[room.id].trim() !== '') {
-          return overrides[room.id].trim();
-        }
-        return room.file;
-      }
-
-      /* ========================================================================
-         3. SYNCHRONOUS SAFE DOM RENDERING (IMMEDIATE, ZERO NETWORK DEPENDENCY)
-         ======================================================================== */
-      function isHttpProtocol() {
-        try {
-          var p = window.location && window.location.protocol;
-          return p === 'http:' || p === 'https:';
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function renderRoomsSync() {
+      function renderRooms() {
         var grid = document.getElementById('roomsGrid');
         if (!grid) return;
         while (grid.firstChild) {
           grid.removeChild(grid.firstChild);
         }
 
-        var httpMode = isHttpProtocol();
-        var envEl = document.getElementById('envIndicator');
-        if (envEl) {
-          envEl.textContent = httpMode ? 'GITHUB PAGES ARCHIVE' : 'SANDBOX PREVIEW';
-        }
-
         for (var i = 0; i < EXHIBITION_ROOMS.length; i++) {
           var room = EXHIBITION_ROOMS[i];
-          var href = getCurrentPath(room);
 
           var card = document.createElement('a');
           card.className = 'room-card';
-          card.setAttribute('href', href);
+          card.setAttribute('href', room.file);
 
           var topWrap = document.createElement('div');
 
-          // Top row: Room index + Status pill
           var cardTop = document.createElement('div');
           cardTop.className = 'card-top mono';
 
           var idxSpan = document.createElement('span');
           idxSpan.className = 'room-index';
           idxSpan.textContent = 'ROOM ' + room.index;
-
-          var statusPill = document.createElement('span');
-          statusPill.className = 'status-pill';
-
-          var statusDot = document.createElement('span');
-          statusDot.className = 'status-dot';
-
-          var statusText = document.createElement('span');
-          statusText.textContent = httpMode ? 'CHECKING' : 'READY (PREVIEW)';
-
-          statusPill.appendChild(statusDot);
-          statusPill.appendChild(statusText);
           cardTop.appendChild(idxSpan);
-          cardTop.appendChild(statusPill);
 
-          // Title & Subtitle
           var titleEl = document.createElement('h2');
           titleEl.className = 'card-title';
           titleEl.textContent = room.title;
@@ -762,12 +530,10 @@
           subEl.className = 'card-subtitle';
           subEl.textContent = room.subtitle;
 
-          // Description
           var descEl = document.createElement('p');
           descEl.className = 'card-desc';
           descEl.textContent = room.description;
 
-          // Tags
           var tagRow = document.createElement('div');
           tagRow.className = 'tag-row mono';
           for (var t = 0; t < room.tags.length; t++) {
@@ -783,133 +549,23 @@
           topWrap.appendChild(descEl);
           topWrap.appendChild(tagRow);
 
-          // Footer row: Filename + Enter cue
           var footerEl = document.createElement('div');
           footerEl.className = 'card-footer mono';
-
-          var fileEl = document.createElement('span');
-          fileEl.className = 'file-name';
-          fileEl.setAttribute('title', href);
-          fileEl.textContent = href;
 
           var enterEl = document.createElement('span');
           enterEl.className = 'enter-label';
           enterEl.textContent = 'ENTER →';
-
-          footerEl.appendChild(fileEl);
           footerEl.appendChild(enterEl);
 
           card.appendChild(topWrap);
           card.appendChild(footerEl);
           grid.appendChild(card);
-
-          cardNodes[room.id] = {
-            linkEl: card,
-            fileEl: fileEl,
-            dotEl: statusDot,
-            statusTextEl: statusText
-          };
         }
       }
 
       /* ========================================================================
-         4. SAFE HTTP-ONLY FILE PROBE (NEVER CALLED IN ABOUT:SRCDOC OR FILE://)
+         3. DAY / NIGHT TOGGLE
          ======================================================================== */
-      function probeUrl(url) {
-        if (!isHttpProtocol() || typeof window.fetch !== 'function') {
-          return Promise.resolve(false);
-        }
-        try {
-          return window.fetch(url, { method: 'HEAD', cache: 'no-store' })
-            .then(function (res) {
-              return !!(res && res.ok);
-            })
-            .catch(function () {
-              return false;
-            });
-        } catch (e) {
-          return Promise.resolve(false);
-        }
-      }
-
-      function verifyLinksOnHttp() {
-        if (!isHttpProtocol()) {
-          return;
-        }
-        var overrides = getOverrides();
-
-        EXHIBITION_ROOMS.forEach(function (room) {
-          var custom = overrides && typeof overrides[room.id] === 'string' ? overrides[room.id].trim() : '';
-          var queue = custom
-            ? [custom].concat(room.candidates.filter(function (c) { return c !== custom; }))
-            : [room.file].concat(room.candidates.filter(function (c) { return c !== room.file; }));
-
-          var idx = 0;
-          function tryNext() {
-            if (idx >= queue.length) {
-              var nodeWarn = cardNodes[room.id];
-              if (nodeWarn) {
-                nodeWarn.dotEl.className = 'status-dot warn';
-                nodeWarn.statusTextEl.textContent = 'CHECK PATH';
-              }
-              return;
-            }
-            var candidate = queue[idx++];
-            probeUrl(candidate).then(function (ok) {
-              if (ok) {
-                var nodeOk = cardNodes[room.id];
-                if (nodeOk) {
-                  nodeOk.linkEl.setAttribute('href', candidate);
-                  nodeOk.fileEl.textContent = candidate;
-                  nodeOk.fileEl.setAttribute('title', candidate);
-                  nodeOk.dotEl.className = 'status-dot';
-                  nodeOk.statusTextEl.textContent = 'READY';
-                }
-              } else {
-                tryNext();
-              }
-            }).catch(function () {
-              tryNext();
-            });
-          }
-
-          tryNext();
-        });
-      }
-
-      /* ========================================================================
-         5. INLINE PATH EDITOR DRAWER
-         ======================================================================== */
-      function renderPathInputs() {
-        var grid = document.getElementById('pathGrid');
-        if (!grid) return;
-        while (grid.firstChild) {
-          grid.removeChild(grid.firstChild);
-        }
-
-        for (var i = 0; i < EXHIBITION_ROOMS.length; i++) {
-          var room = EXHIBITION_ROOMS[i];
-          var field = document.createElement('div');
-          field.className = 'path-field';
-
-          var label = document.createElement('label');
-          label.className = 'mono';
-          label.setAttribute('for', 'path_input_' + room.id);
-          label.textContent = 'ROOM ' + room.index + ' — ' + room.title;
-
-          var input = document.createElement('input');
-          input.className = 'mono';
-          input.type = 'text';
-          input.id = 'path_input_' + room.id;
-          input.setAttribute('data-room-id', room.id);
-          input.value = getCurrentPath(room);
-
-          field.appendChild(label);
-          field.appendChild(input);
-          grid.appendChild(field);
-        }
-      }
-
       function setupControls() {
         var isDay = false;
         var themeBtn = document.getElementById('themeToggleBtn');
@@ -922,42 +578,6 @@
             document.body.classList.toggle('day-mode', isDay);
             if (themeIcon) themeIcon.textContent = isDay ? '☀' : '☾';
             if (themeText) themeText.textContent = isDay ? 'DAY / NIGHT' : 'NIGHT / DAY';
-          });
-        }
-
-        var drawerBtn = document.getElementById('drawerToggleBtn');
-        var pathPanel = document.getElementById('pathPanel');
-        if (drawerBtn && pathPanel) {
-          drawerBtn.addEventListener('click', function () {
-            var opening = !pathPanel.classList.contains('open');
-            pathPanel.classList.toggle('open', opening);
-            if (opening) renderPathInputs();
-          });
-        }
-
-        var saveBtn = document.getElementById('savePathsBtn');
-        if (saveBtn) {
-          saveBtn.addEventListener('click', function () {
-            var inputs = document.querySelectorAll('#pathGrid input');
-            var next = {};
-            for (var i = 0; i < inputs.length; i++) {
-              var id = inputs[i].getAttribute('data-room-id');
-              var val = inputs[i].value.trim();
-              if (id && val) next[id] = val;
-            }
-            setOverrides(next);
-            renderRoomsSync();
-            verifyLinksOnHttp();
-          });
-        }
-
-        var resetBtn = document.getElementById('resetPathsBtn');
-        if (resetBtn) {
-          resetBtn.addEventListener('click', function () {
-            setOverrides({});
-            renderRoomsSync();
-            renderPathInputs();
-            verifyLinksOnHttp();
           });
         }
       }
@@ -1056,9 +676,8 @@
          7. BOOTSTRAP
          ======================================================================== */
       function boot() {
-        renderRoomsSync();
+        renderRooms();
         setupControls();
-        verifyLinksOnHttp();
         initAmbientCanvas();
       }
 
