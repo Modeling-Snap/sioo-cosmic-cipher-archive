@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIB-27 — Digital Art Signage | SIOO+</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans JP, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --ui-bg: rgba(250, 250, 246, 0.78);
+      --ui-border: rgba(30, 42, 58, 0.14);
+      --ui-text: #1c2430;
+      --ui-muted: #5a6778;
+      --ui-btn-hover: rgba(30, 42, 58, 0.08);
+      --ui-primary-bg: #1c2430;
+      --ui-primary-text: #fafaf6;
+      --ui-badge-bg: rgba(30, 42, 58, 0.06);
+      --ui-shadow: 0 12px 36px rgba(18, 28, 42, 0.12);
+    }
+
+    body.night-mode {
+      --ui-bg: rgba(14, 21, 33, 0.78);
+      --ui-border: rgba(186, 214, 245, 0.18);
+      --ui-text: #e6effa;
+      --ui-muted: #93acc8;
+      --ui-btn-hover: rgba(186, 214, 245, 0.12);
+      --ui-primary-bg: #d9ebff;
+      --ui-primary-text: #0a1019;
+      --ui-badge-bg: rgba(186, 214, 245, 0.1);
+      --ui-shadow: 0 16px 44px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #fafaf6;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      transition: background-color 0.8s ease;
+      user-select: none;
+    }
+
+    body.night-mode {
+      background-color: #0a1019;
+    }
+
+    /* Pure signage mode: hide mouse cursor when UI is hidden */
+    body.ui-hidden {
+      cursor: none;
+    }
+
+    #signageCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    .font-mono-id {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Floating translucent control pill */
+    #controlBar {
+      background-color: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      color: var(--ui-text);
+      box-shadow: var(--ui-shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 0.4s ease,
+                  border-color 0.4s ease,
+                  color 0.4s ease;
+    }
+
+    body.ui-hidden #controlBar {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+    }
+
+    .ctrl-btn {
+      color: var(--ui-text);
+      border: 1px solid transparent;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      background-color: var(--ui-btn-hover);
+      border-color: var(--ui-border);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn-primary {
+      background-color: var(--ui-primary-bg);
+      color: var(--ui-primary-text);
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .ctrl-btn-primary:hover {
+      opacity: 0.88;
+    }
+
+    .ctrl-btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .ai-badge {
+      background-color: var(--ui-badge-bg);
+      color: var(--ui-muted);
+      border: 1px solid var(--ui-border);
+    }
+
+    #toast {
+      background-color: var(--ui-primary-bg);
+      color: var(--ui-primary-text);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Full-Viewport 100vw x 100vh Art Canvas -->
+  <canvas id="signageCanvas" aria-label="LIB-27 コード再解釈（AI支援）"></canvas>
+
+  <!-- Minimal Auto-Hiding Floating Signage Control Bar -->
+  <nav id="controlBar"
+       class="fixed bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-4 sm:px-5 py-2.5 rounded-full max-w-[94vw]"
+       aria-label="サイネージ操作バー">
+
+    <!-- Left: Catalog ID & AI Reinterpretation Badge (No title / No interpretation) -->
+    <div class="flex items-center gap-2.5 pr-1 sm:pr-2">
+      <span class="font-mono-id text-xs sm:text-sm font-medium tracking-[0.14em]">LIB-27</span>
+      <span class="ai-badge text-[10px] sm:text-[11px] px-2.5 py-0.5 rounded-full whitespace-nowrap">
+        コード再解釈（AI支援）
+      </span>
+    </div>
+
+    <!-- Subtle Vertical Divider -->
+    <div class="hidden sm:block w-px h-4 opacity-20 bg-current"></div>
+
+    <!-- Right: Compact Controls -->
+    <div class="flex items-center gap-1 sm:gap-1.5 text-xs">
+      <!-- 1. 90° Rotation Toggle -->
+      <button id="btnRotate" onclick="toggleOrientation()" title="90°回転 (R)"
+              class="ctrl-btn px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1.5">
+        <span class="opacity-70">↻</span>
+        <span id="labelRotate">縦</span>
+      </button>
+
+      <!-- 2. Paper White / Night Ambient Toggle -->
+      <button id="btnTheme" onclick="toggleTheme()" title="白 / 暗 切替 (D)"
+              class="ctrl-btn px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1.5">
+        <span id="iconTheme" class="opacity-80">☀</span>
+        <span id="labelTheme">白</span>
+      </button>
+
+      <!-- 3. Pause / Play Toggle -->
+      <button id="btnPlayPause" onclick="togglePlayPause()" title="一時停止 / 再生 (Space)"
+              class="ctrl-btn px-3 py-1.5 rounded-full whitespace-nowrap flex items-center gap-1.5">
+        <span id="iconPlayPause" class="text-[10px]">❚❚</span>
+        <span id="labelPlayPause">一時停止</span>
+      </button>
+
+      <!-- 4. Primary Prominent Fullscreen Button -->
+      <button id="btnFullscreen" onclick="toggleFullscreen()" title="全画面表示 (F)"
+              class="ctrl-btn-primary px-4 py-1.5 rounded-full font-medium whitespace-nowrap flex items-center gap-1.5 ml-0.5">
+        <span id="iconFullscreen" class="text-xs leading-none">⛶</span>
+        <span id="labelFullscreen">全画面</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Unobtrusive Toast Notification -->
+  <div id="toast"
+       class="fixed top-6 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full text-xs font-medium shadow-lg opacity-0 -translate-y-2 pointer-events-none whitespace-nowrap">
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. DETERMINISTIC PRNG (MULBERRY32, SEED 270)
+       ========================================================================== */
+    const SEED = 270;
+
+    function mulberry32(a) {
+      return function () {
+        let t = (a += 0x6D2B79F5);
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /* ==========================================================================
+       2. APPLICATION STATE
+       ========================================================================== */
+    const state = {
+      isHorizontal: false, // false = vertical bands, true = 90° rotated horizontal bands
+      isNight: false,      // false = Paper White (#fafaf6), true = Night Ambient (#0a1019)
+      isPaused: false,
+      elapsedTime: 0,      // Accumulated animation time in seconds (pauses cleanly)
+      lastFrameMs: 0,
+      width: window.innerWidth,
+      height: window.innerHeight,
+      dpr: Math.min(window.devicePixelRatio || 1, 2)
+    };
+
+    const canvas = document.getElementById('signageCanvas');
+    const ctx = canvas.getContext('2d', { alpha: false });
+
+    let clusters = [];
+    let edgeParticles = [];
+    let paperPatternLight = null;
+    let paperPatternDark = null;
+
+    /* ==========================================================================
+       3. SUBTLE PROCEDURAL PAPER GRAIN TEXTURE (OFFSCREEN TILE FOR 60FPS)
+       ========================================================================== */
+    function createPaperPatterns() {
+      const tileSize = 180;
+
+      // Light Kent Paper Grain (#fafaf6)
+      const cLight = document.createElement('canvas');
+      cLight.width = tileSize;
+      cLight.height = tileSize;
+      const gL = cLight.getContext('2d');
+      gL.fillStyle = '#fafaf6';
+      gL.fillRect(0, 0, tileSize, tileSize);
+
+      const rngL = mulberry32(2701);
+      for (let i = 0; i < 1600; i++) {
+        const x = rngL() * tileSize;
+        const y = rngL() * tileSize;
+        const alpha = 0.012 + rngL() * 0.018;
+        gL.fillStyle = rngL() > 0.5 ? `rgba(145, 138, 125, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
+        gL.fillRect(x, y, 1.2, 1.2);
+      }
+      paperPatternLight = ctx.createPattern(cLight, 'repeat');
+
+      // Deep Night Ambient Grain (#0a1019)
+      const cDark = document.createElement('canvas');
+      cDark.width = tileSize;
+      cDark.height = tileSize;
+      const gD = cDark.getContext('2d');
+      gD.fillStyle = '#0a1019';
+      gD.fillRect(0, 0, tileSize, tileSize);
+
+      const rngD = mulberry32(2702);
+      for (let i = 0; i < 1200; i++) {
+        const x = rngD() * tileSize;
+        const y = rngD() * tileSize;
+        const alpha = 0.014 + rngD() * 0.018;
+        gD.fillStyle = rngD() > 0.5 ? `rgba(170, 205, 245, ${alpha})` : `rgba(0, 0, 0, ${alpha * 1.6})`;
+        gD.fillRect(x, y, 1.2, 1.2);
+      }
+      paperPatternDark = ctx.createPattern(cDark, 'repeat');
+    }
+
+    /* ==========================================================================
+       4. LIB-27 PROCEDURAL COMPOSITION BUILDER (ADAPTIVE TO ANY SCREEN RATIO)
+       ========================================================================== */
+    function buildComposition() {
+      const rng = mulberry32(SEED);
+      clusters = [];
+      edgeParticles = [];
+
+      // Logical coordinate space: bands always run along logical Y, spaced across logical X.
+      // When isHorizontal === true, we swap logical width & height and rotate canvas 90°.
+      const W = state.isHorizontal ? state.height : state.width;
+      const H = state.isHorizontal ? state.width : state.height;
+
+      // Adapt band count cleanly to screen width:
+      // ~10-12 bands on 16:9 widescreen TV (e.g., 1920px), ~6 bands on portrait screens
+      const targetStride = Math.max(115, Math.min(185, Math.round(W / (W > H ? 11 : 6))));
+      const bandCount = Math.max(4, Math.round((W - 32) / targetStride));
+      const marginX = Math.max(18, Math.min(48, W * 0.025));
+      const usableW = W - marginX * 2;
+      const stride = usableW / bandCount;
+
+      // Preserve authentic LIB-27 proportion: ~64% band, ~36% airy white corridor
+      const bandW = stride * 0.64;
+
+      // Scale circle sizes gently for large 43" TVs vs mobile screens
+      const sizeScale = Math.max(0.85, Math.min(1.22, Math.min(W, H) / 860));
+
+      // Pale blue colored-pencil wash palette (Light & Night pairs)
+      const washPalettes = [
+        { light: 'rgba(174, 214, 246, 0.58)', dark: 'rgba(128, 198, 255, 0.34)' }, // pale sky blue
+        { light: 'rgba(196, 224, 250, 0.62)', dark: 'rgba(155, 212, 255, 0.30)' }, // ice blue
+        { light: 'rgba(156, 186, 236, 0.52)', dark: 'rgba(136, 174, 248, 0.32)' }, // periwinkle
+        { light: 'rgba(132, 188, 238, 0.54)', dark: 'rgba(104, 186, 252, 0.36)' }  // soft cerulean
+      ];
+
+      const dropletPalettes = [
+        { light: 'rgba(116, 166, 228, 0.64)', dark: 'rgba(152, 214, 255, 0.55)' },
+        { light: 'rgba(138, 186, 238, 0.58)', dark: 'rgba(124, 196, 255, 0.50)' },
+        { light: 'rgba(106, 146, 216, 0.54)', dark: 'rgba(148, 182, 255, 0.48)' }
+      ];
+
+      for (let b = 0; b < bandCount; b++) {
+        const bandCenter = marginX + (b + 0.5) * stride;
+        const bandLeft = bandCenter - bandW / 2;
+
+        // Vertical spacing of clusters inside the band
+        const rowStep = 44 * sizeScale;
+        const rowCount = Math.ceil((H - 24) / rowStep);
+
+        for (let r = 0; r < rowCount; r++) {
+          // 1 to 2 clusters per row band slice depending on band width
+          const subCount = bandW > 95 ? (rng() < 0.42 ? 2 : 1) : 1;
+
+          for (let s = 0; s < subCount; s++) {
+            const subX = subCount === 2
+              ? bandLeft + bandW * (s === 0 ? 0.28 : 0.72) + (rng() - 0.5) * bandW * 0.22
+              : bandLeft + bandW * (0.22 + rng() * 0.56);
+            const subY = 18 + (r + 0.5) * rowStep + (rng() - 0.5) * rowStep * 0.58;
+
+            // Organic cluster of 2 to 5 small circles (or occasional solitary circle)
+            const roll = rng();
+            const count = roll < 0.14 ? 1 : (2 + Math.floor(rng() * 4)); // 1..5 circles
+            const circles = [];
+
+            for (let k = 0; k < count; k++) {
+              const baseR = (4.8 + Math.pow(rng(), 1.35) * 8.2) * sizeScale;
+              let ox = 0;
+              let oy = 0;
+
+              if (k > 0) {
+                // Nestle close to an existing circle in the cluster without messy full overlap
+                let placed = false;
+                for (let attempt = 0; attempt < 18; attempt++) {
+                  const anchor = circles[Math.floor(rng() * circles.length)];
+                  const ang = rng() * Math.PI * 2;
+                  const gap = (1.0 + rng() * 3.2) * sizeScale;
+                  const dist = anchor.r + baseR + gap;
+                  const candX = anchor.ox + Math.cos(ang) * dist;
+                  const candY = anchor.oy + Math.sin(ang) * dist;
+
+                  // Keep inside band boundaries softly
+                  if (Math.abs(subX + candX - bandCenter) > bandW * 0.48) continue;
+
+                  // Check against all existing circles in cluster
+                  let overlaps = false;
+                  for (const ex of circles) {
+                    if (Math.hypot(candX - ex.ox, candY - ex.oy) < ex.r + baseR + 0.6) {
+                      overlaps = true;
+                      break;
+                    }
+                  }
+                  if (!overlaps) {
+                    ox = candX;
+                    oy = candY;
+                    placed = true;
+                    break;
+                  }
+                }
+                if (!placed) continue;
+              }
+
+              // Determine coloring style: airy white, off-center droplet wash, or fuller translucent wash
+              const fillRoll = rng();
+              let washStyle = 'none'; // 'none' | 'droplet' | 'full' | 'both'
+              if (fillRoll < 0.34) washStyle = 'droplet';
+              else if (fillRoll < 0.60) washStyle = 'full';
+              else if (fillRoll < 0.78) washStyle = 'both';
+
+              // Organic hand-drawn loop wobble parameters
+              const wPhase1 = rng() * Math.PI * 2;
+              const wPhase2 = rng() * Math.PI * 2;
+              const wAmp1 = 0.04 + rng() * 0.055;
+              const wAmp2 = 0.02 + rng() * 0.035;
+              const gapAngle = rng() * Math.PI * 2;
+              const isNearlyClosed = rng() < 0.32;
+
+              circles.push({
+                ox,
+                oy,
+                r: baseR,
+                washStyle,
+                washColor: washPalettes[Math.floor(rng() * washPalettes.length)],
+                dropletColor: dropletPalettes[Math.floor(rng() * dropletPalettes.length)],
+                dropletAng: rng() * Math.PI * 2,
+                dropletOffset: 0.24 + rng() * 0.22,
+                dropletScale: 0.36 + rng() * 0.24,
+                lineWidth: 0.85 + rng() * 0.4,
+                wPhase1,
+                wPhase2,
+                wAmp1,
+                wAmp2,
+                gapAngle,
+                isNearlyClosed,
+                // Long, calm breathing cycle (6 to 12 seconds)
+                breathPeriod: 6 + rng() * 6,
+                breathPhase: rng() * Math.PI * 2,
+                breathAmp: 0.03 + rng() * 0.03,
+                // Inner droplet micro-shift phase
+                dropPhase: rng() * Math.PI * 2
+              });
+            }
+
+            if (circles.length > 0) {
+              clusters.push({
+                cx: subX,
+                cy: subY,
+                bandIndex: b,
+                circles,
+                // Slow, meditative drift (16 to 32 seconds)
+                driftPeriodY: 16 + rng() * 16,
+                driftPeriodX: 20 + rng() * 14,
+                driftPhaseY: rng() * Math.PI * 2,
+                driftPhaseX: rng() * Math.PI * 2,
+                driftAmpY: (3.0 + rng() * 4.5) * sizeScale,
+                driftAmpX: (1.2 + rng() * 2.2) * sizeScale
+              });
+            }
+          }
+        }
+
+        // Edge particles: stippled rings and soft powdery dots dissolving into white corridors
+        const edgeCount = Math.round(H / (22 * sizeScale));
+        for (let e = 0; e < edgeCount; e++) {
+          const side = rng() < 0.5 ? -1 : 1;
+          const x = bandCenter + side * (bandW * 0.44 + rng() * (stride * 0.12));
+          const y = 12 + rng() * (H - 24);
+          const isDottedRing = rng() < 0.55;
+          edgeParticles.push({
+            x,
+            y,
+            r: (isDottedRing ? (2.8 + rng() * 4.2) : (1.3 + rng() * 2.4)) * sizeScale,
+            isDottedRing,
+            bandIndex: b,
+            shimmerPeriod: 7 + rng() * 8,
+            shimmerPhase: rng() * Math.PI * 2,
+            driftPeriod: 18 + rng() * 14,
+            driftPhase: rng() * Math.PI * 2
+          });
+        }
+      }
+    }
+
+    /* ==========================================================================
+       5. ORGANIC HAND-DRAWN LOOP HELPER
+       ========================================================================== */
+    function traceOrganicCircle(cx, cy, r, c) {
+      const steps = 22;
+      const startAng = c.gapAngle;
+      // Nearly-closed hand-drawn loop leaves a tiny breathing gap (~0.18 rad), or closes fully
+      const totalArc = c.isNearlyClosed ? (Math.PI * 2 - 0.16) : Math.PI * 2;
+
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const ang = startAng + frac * totalArc;
+        const wobble = 1
+          + Math.sin(ang * 2 + c.wPhase1) * c.wAmp1
+          + Math.cos(ang * 3 + c.wPhase2) * c.wAmp2;
+        const px = cx + Math.cos(ang) * r * wobble;
+        const py = cy + Math.sin(ang) * r * wobble;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      if (!c.isNearlyClosed) ctx.closePath();
+    }
+
+    /* ==========================================================================
+       6. 60FPS RENDER LOOP (CALM BREATHING, BUOYANCY DRIFT & EDGE SHIMMER)
+       ========================================================================== */
+    function renderFrame(t) {
+      const dpr = state.dpr;
+      const vw = state.width;
+      const vh = state.height;
+      const isNight = state.isNight;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // 1. Matte Kent Paper / Deep Night Ambient Background
+      ctx.fillStyle = isNight
+        ? (paperPatternDark || '#0a1019')
+        : (paperPatternLight || '#fafaf6');
+      ctx.fillRect(0, 0, vw, vh);
+
+      // Subtle vignette in Night mode for living-room TV depth
+      if (isNight) {
+        const vig = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.25, vw / 2, vh / 2, Math.max(vw, vh) * 0.72);
+        vig.addColorStop(0, 'rgba(18, 34, 58, 0.18)');
+        vig.addColorStop(1, 'rgba(4, 7, 12, 0.45)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, vw, vh);
+      }
+
+      // Apply 90° rotation when in horizontal band mode
+      if (state.isHorizontal) {
+        ctx.translate(vw / 2, vh / 2);
+        ctx.rotate(Math.PI / 2);
+        ctx.translate(-vh / 2, -vw / 2);
+      }
+
+      const outlineColor = isNight ? 'rgba(182, 212, 245, 0.56)' : 'rgba(62, 74, 92, 0.72)';
+      const edgeRingColor = isNight ? 'rgba(146, 198, 250, 0.42)' : 'rgba(104, 152, 212, 0.52)';
+      const edgeDotColor = isNight ? 'rgba(156, 208, 255, 0.45)' : 'rgba(134, 180, 232, 0.55)';
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // 2. Render Soft Edge Particles (Dissolving into Corridors)
+      for (let i = 0; i < edgeParticles.length; i++) {
+        const p = edgeParticles[i];
+        const currentWave = Math.sin(t * 0.22 + p.bandIndex * 0.65) * 3.0;
+        const dy = Math.sin((t / p.driftPeriod) * Math.PI * 2 + p.driftPhase) * 3.2 + currentWave;
+        const opacity = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin((t / p.shimmerPeriod) * Math.PI * 2 + p.shimmerPhase));
+
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        if (p.isDottedRing) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y + dy, p.r, 0, Math.PI * 2);
+          ctx.strokeStyle = edgeRingColor;
+          ctx.lineWidth = 0.85;
+          ctx.setLineDash([1.5, 2.2]);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y + dy, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = edgeDotColor;
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 3. Render Organic Circle Clusters
+      for (let i = 0; i < clusters.length; i++) {
+        const cl = clusters[i];
+
+        // Very slow, subtle current wave sweeping across bands
+        const sweepWave = Math.sin(t * 0.18 + cl.bandIndex * 0.72 + cl.cy * 0.0025) * 3.5;
+        const driftX = Math.sin((t / cl.driftPeriodX) * Math.PI * 2 + cl.driftPhaseX) * cl.driftAmpX;
+        const driftY = Math.sin((t / cl.driftPeriodY) * Math.PI * 2 + cl.driftPhaseY) * cl.driftAmpY + sweepWave;
+
+        const baseX = cl.cx + driftX;
+        const baseY = cl.cy + driftY;
+
+        for (let j = 0; j < cl.circles.length; j++) {
+          const c = cl.circles[j];
+          const breath = 1 + Math.sin((t / c.breathPeriod) * Math.PI * 2 + c.breathPhase) * c.breathAmp;
+          const r = c.r * breath;
+          const cx = baseX + c.ox;
+          const cy = baseY + c.oy;
+
+          // A. Full translucent colored-pencil wash (if applicable)
+          if (c.washStyle === 'full' || c.washStyle === 'both') {
+            traceOrganicCircle(cx, cy, r * 0.96, c);
+            ctx.fillStyle = isNight ? c.washColor.dark : c.washColor.light;
+            ctx.fill();
+          }
+
+          // B. Off-center inner droplet wash with 1-2px water-refraction micro-shift
+          if (c.washStyle === 'droplet' || c.washStyle === 'both') {
+            const shiftX = Math.cos(t * 0.55 + c.dropPhase) * 1.4;
+            const shiftY = Math.sin(t * 0.48 + c.dropPhase) * 1.4;
+            const dx = cx + Math.cos(c.dropletAng) * r * c.dropletOffset + shiftX;
+            const dy = cy + Math.sin(c.dropletAng) * r * c.dropletOffset + shiftY;
+            const dr = r * c.dropletScale;
+
+            ctx.beginPath();
+            ctx.arc(dx, dy, dr, 0, Math.PI * 2);
+            ctx.fillStyle = isNight ? c.dropletColor.dark : c.dropletColor.light;
+            ctx.fill();
+          }
+
+          // C. Delicate hand-drawn pen outline
+          traceOrganicCircle(cx, cy, r, c);
+          ctx.strokeStyle = outlineColor;
+          ctx.lineWidth = c.lineWidth;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function animate(nowMs) {
+      if (!state.lastFrameMs) state.lastFrameMs = nowMs;
+      const dt = Math.min(0.05, (nowMs - state.lastFrameMs) / 1000);
+      state.lastFrameMs = nowMs;
+
+      if (!state.isPaused) {
+        state.elapsedTime += dt;
+      }
+
+      renderFrame(state.elapsedTime);
+      requestAnimationFrame(animate);
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE RESIZE & CANVAS SCALING
+       ========================================================================== */
+    function handleResize() {
+      state.width = window.innerWidth;
+      state.height = window.innerHeight;
+      state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = Math.round(state.width * state.dpr);
+      canvas.height = Math.round(state.height * state.dpr);
+
+      buildComposition();
+      renderFrame(state.elapsedTime);
+    }
+
+    /* ==========================================================================
+       8. MINIMAL SIGNAGE CONTROLS & AUTO-HIDE (3 SECONDS)
+       ========================================================================== */
+    let hideTimer = null;
+
+    function showUIAndResetTimer() {
+      document.body.classList.remove('ui-hidden');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        document.body.classList.add('ui-hidden');
+      }, 3000);
+    }
+
+    function toggleOrientation() {
+      state.isHorizontal = !state.isHorizontal;
+      document.getElementById('labelRotate').textContent = state.isHorizontal ? '横' : '縦';
+      buildComposition();
+      renderFrame(state.elapsedTime);
+      showUIAndResetTimer();
+    }
+
+    function toggleTheme() {
+      state.isNight = !state.isNight;
+      document.body.classList.toggle('night-mode', state.isNight);
+      document.getElementById('iconTheme').textContent = state.isNight ? '☾' : '☀';
+      document.getElementById('labelTheme').textContent = state.isNight ? '暗' : '白';
+      renderFrame(state.elapsedTime);
+      showUIAndResetTimer();
+    }
+
+    function togglePlayPause() {
+      state.isPaused = !state.isPaused;
+      document.getElementById('iconPlayPause').textContent = state.isPaused ? '▶' : '❚❚';
+      document.getElementById('labelPlayPause').textContent = state.isPaused ? '再生' : '一時停止';
+      showUIAndResetTimer();
+    }
+
+    async function toggleFullscreen() {
+      showUIAndResetTimer();
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) {
+            await el.requestFullscreen();
+          } else if (el.webkitRequestFullscreen) {
+            await el.webkitRequestFullscreen();
+          } else {
+            showToast('このブラウザでは全画面表示が制限されています（F11キーをお試しください）');
+          }
+        } else {
+          if (document.exitFullscreen) {
+            await document.exitFullscreen();
+          } else if (document.webkitExitFullscreen) {
+            await document.webkitExitFullscreen();
+          }
+        }
+      } catch (err) {
+        showToast('埋め込みプレビュー内では全画面が制限される場合があります（新しいタブで開くと全画面表示できます）');
+      }
+    }
+
+    function updateFullscreenButton() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      document.getElementById('labelFullscreen').textContent = isFs ? '終了' : '全画面';
+      document.getElementById('iconFullscreen').textContent = isFs ? '✕' : '⛶';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, 3600);
+    }
+
+    /* ==========================================================================
+       9. EVENT LISTENERS & INITIALIZATION
+       ========================================================================== */
+    window.addEventListener('resize', handleResize);
+    document.addEventListener('fullscreenchange', updateFullscreenButton);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenButton);
+
+    ['mousemove', 'mousedown', 'touchstart', 'pointermove'].forEach(evt => {
+      window.addEventListener(evt, showUIAndResetTimer, { passive: true });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      showUIAndResetTimer();
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 'f') {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      } else if (key === 'r') {
+        e.preventDefault();
+        toggleOrientation();
+      } else if (key === 'd') {
+        e.preventDefault();
+        toggleTheme();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      createPaperPatterns();
+      handleResize();
+      showUIAndResetTimer();
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>

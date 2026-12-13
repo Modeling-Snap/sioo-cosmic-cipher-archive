@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIOO+ // COSMIC CIPHER ARCHIVE — Room 02 PILOT (Wave 02: 2020.04–06)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Noto Sans JP, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gallery: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-panel: #EFEEE8;
+      --text-primary: #1B1B19;
+      --text-secondary: #68665E;
+      --border-hairline: #DCDAD3;
+      --wall-shadow: rgba(25, 24, 20, 0.085);
+      --floor-line: #D4D1C8;
+      --bench-fill: #E8E6DF;
+      --bench-stroke: #B8B5AA;
+      --kent-paper: #FAF9F5;
+      --spotlight: transparent;
+      --badge-ai-bg: #EFECE3;
+      --badge-ai-text: #4A463B;
+      --badge-ai-border: #D5D0C3;
+    }
+
+    body.dark-mode {
+      --bg-gallery: #0C0D11;
+      --bg-surface: #14161C;
+      --bg-panel: #1A1D25;
+      --text-primary: #F2F1EC;
+      --text-secondary: #989BA3;
+      --border-hairline: #272A34;
+      --wall-shadow: rgba(0, 0, 0, 0.72);
+      --floor-line: #232630;
+      --bench-fill: #161820;
+      --bench-stroke: #343844;
+      --kent-paper: #F4F2EC;
+      --spotlight: rgba(255, 250, 240, 0.055);
+      --badge-ai-bg: #222530;
+      --badge-ai-text: #C9CBD4;
+      --badge-ai-border: #363A48;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-gallery);
+      color: var(--text-primary);
+      transition: background-color 0.4s ease, color 0.4s ease;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .hairline-border {
+      border-color: var(--border-hairline);
+    }
+
+    .ai-badge {
+      background-color: var(--badge-ai-bg);
+      color: var(--badge-ai-text);
+      border: 1px solid var(--badge-ai-border);
+    }
+
+    /* Frame Styles (Mat margins remain completely even regardless of orientation) */
+    .frame-wrapper {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, width 0.3s ease, height 0.3s ease;
+      position: relative;
+      box-sizing: border-box;
+    }
+
+    /* 1. 広め白マット＋黒細枠 */
+    .frame-white-mat {
+      background-color: #FFFFFF;
+      padding: 22px;
+      border: 2px solid #20201E;
+      box-shadow: 0 14px 32px -8px var(--wall-shadow), 0 2px 6px rgba(0,0,0,0.05);
+    }
+    body.dark-mode .frame-white-mat {
+      border-color: #3A3E48;
+      box-shadow: 0 18px 44px -8px rgba(0,0,0,0.78), 0 0 38px var(--spotlight);
+    }
+
+    /* 2. 正方形マット額 */
+    .frame-square-mat {
+      background-color: #FFFFFF;
+      padding: 22px;
+      border: 1.5px solid #222220;
+      box-shadow: 0 14px 32px -8px var(--wall-shadow), 0 2px 6px rgba(0,0,0,0.05);
+    }
+    body.dark-mode .frame-square-mat {
+      border-color: #3A3E48;
+      box-shadow: 0 18px 44px -8px rgba(0,0,0,0.78), 0 0 38px var(--spotlight);
+    }
+
+    /* 3. 木枠 */
+    .frame-wood {
+      background-color: #FAF9F5;
+      padding: 14px;
+      border: 8px solid #C8B091;
+      outline: 1px solid #A28A6B;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.12), 0 14px 32px -8px var(--wall-shadow);
+    }
+    body.dark-mode .frame-wood {
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.28), 0 18px 44px -8px rgba(0,0,0,0.78), 0 0 38px var(--spotlight);
+    }
+
+    /* 4. 額なし */
+    .frame-frameless {
+      background-color: transparent;
+      padding: 0;
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 10px 24px -8px var(--wall-shadow);
+    }
+    body.dark-mode .frame-frameless {
+      box-shadow: 0 14px 32px -8px rgba(0,0,0,0.72), 0 0 28px var(--spotlight);
+    }
+
+    .frame-white-mat .art-inner-bevel,
+    .frame-wood .art-inner-bevel,
+    .frame-square-mat .art-inner-bevel {
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+    }
+
+    /* 3D Flip Stage */
+    .flip-scene {
+      perspective: 1600px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flip-face-back {
+      transform: rotateY(180deg);
+      background-color: var(--kent-paper);
+      color: #1F1F1D;
+      background-image: radial-gradient(rgba(30,28,24,0.03) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    .pill-active {
+      background-color: var(--text-primary) !important;
+      color: var(--bg-gallery) !important;
+      border-color: var(--text-primary) !important;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: var(--border-hairline);
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-hairline); border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-neutral-800 selection:text-white">
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 border-b hairline-border backdrop-blur-md transition-colors duration-300"
+          style="background-color: color-mix(in srgb, var(--bg-gallery) 92%, transparent);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Identity + Secondary Work Notice -->
+      <div class="flex items-center gap-3">
+        <div class="w-3.5 h-3.5 border border-current rotate-45 opacity-85 flex items-center justify-center shrink-0">
+          <div class="w-1 h-1 bg-current"></div>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-mono-tech text-xs sm:text-sm tracking-[0.14em] font-medium uppercase">
+              SIOO+ // COSMIC CIPHER ARCHIVE — Room 02 PILOT
+            </h1>
+            <span class="ai-badge text-[10px] font-medium px-2 py-0.5 rounded-full tracking-wide">
+              コード再解釈（AI支援）
+            </span>
+          </div>
+          <p class="text-[11px] tracking-wide mt-0.5" style="color: var(--text-secondary);">
+            Wave 02: 2020.04–06 A4カラー原画アーカイブ（第1陣 5組6点・独立展示室）
+          </p>
+        </div>
+      </div>
+
+      <!-- Global Controls -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="btnWallAnim" onclick="toggleWallAnimation()"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border hairline-border transition-all hover:opacity-80"
+          style="background-color: var(--bg-surface);">
+          <span id="wallAnimDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="wallAnimLabel">壁面微風: ON</span>
+        </button>
+
+        <select id="frameSelector" onchange="setFrameStyle(this.value)" aria-label="額装スタイル"
+          class="px-3 py-1.5 rounded-full border hairline-border text-xs outline-none cursor-pointer transition-colors"
+          style="background-color: var(--bg-surface); color: var(--text-primary);">
+          <option value="frame-white-mat">広め白マット＋黒細枠</option>
+          <option value="frame-square-mat">正方形マット額</option>
+          <option value="frame-wood">木枠</option>
+          <option value="frame-frameless">額なし</option>
+        </select>
+
+        <button id="btnLighting" onclick="toggleLighting()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border hairline-border transition-all hover:opacity-80"
+          style="background-color: var(--bg-surface);">
+          <span id="lightingIcon" class="text-sm leading-none">☀</span>
+          <span id="lightingLabel">白壁（昼光）</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Room Indicator & Filter Bar -->
+    <div class="border-t hairline-border">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <!-- Filter Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto">
+          <button onclick="setFilter('ALL')" data-filter="ALL" class="filter-btn pill-active shrink-0 px-3 py-1 rounded-full border hairline-border transition-all">すべて (6)</button>
+          <button onclick="setFilter('PAIR')" data-filter="PAIR" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">同じ線ペア (LIB-26a/b)</button>
+          <button onclick="setFilter('WAVE')" data-filter="WAVE" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">波・縞 (LIB-02/18)</button>
+          <button onclick="setFilter('BAND')" data-filter="BAND" class="filter-btn shrink-0 px-3 py-1 rounded-full border hairline-border transition-all hover:opacity-80">斜め・帯 (LIB-16/27)</button>
+        </div>
+
+        <!-- Room Indicator Pills -->
+        <div class="flex items-center gap-1.5 shrink-0 font-mono-tech text-[10px]">
+          <span class="px-2.5 py-1 rounded-full border hairline-border opacity-55 cursor-default" title="別展示室（初期アーカイブ）">
+            Room 01 (初期14点: 2019.06–2020.03)
+          </span>
+          <span class="px-2.5 py-1 rounded-full font-medium" style="background-color: var(--text-primary); color: var(--bg-gallery);">
+            Room 02 PILOT (第1陣 6点: 2020.04–06)
+          </span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN GALLERY WALL ==================== -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+    <!-- Museum-Style Gallery Statement Banner -->
+    <div class="mb-10 p-5 sm:p-6 rounded-xl border hairline-border flex flex-col md:flex-row md:items-center justify-between gap-4"
+         style="background-color: var(--bg-surface);">
+      <div class="space-y-2 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="ai-badge text-[10px] font-medium px-2 py-0.5 rounded">コード再解釈（AI支援）</span>
+          <span class="font-mono-tech text-[10px] tracking-[0.18em] uppercase" style="color: var(--text-secondary);">
+            INDEPENDENT EXHIBITION ROOM // ROOM 02 PILOT — BATCH 01
+          </span>
+        </div>
+        <p class="text-xs sm:text-[13px] leading-relaxed" style="color: var(--text-secondary);">
+          本展示室は、SINYA OONOの2020年4月〜6月のA4カラー原画アーカイブから第1陣として選ばれた5組6点を、幾何学ルールと固定シードによってプログラムで再構成し、「宇宙からの暗号（Cosmic Cipher）」という独立した物語で編み直した<strong>二次作品展示室</strong>です。原本スキャンとは分離して展示しています。なお <strong>LIB-26a / LIB-26b</strong> は同一シード（<span class="font-mono-tech">2600</span>）を共有し、同じ線（版）から生まれる彩色の違いをそのまま体験できます。
+        </p>
+      </div>
+      <div class="flex flex-row md:flex-col items-end justify-between gap-1 font-mono-tech text-[11px] shrink-0" style="color: var(--text-secondary);">
+        <span id="visibleCountLabel">SHOWING: 6 / 6</span>
+        <span class="text-[10px] opacity-80">TEMP ID: LIB-NN</span>
+      </div>
+    </div>
+
+    <!-- Gallery Wall Grid -->
+    <section id="galleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14 items-end">
+      <!-- Artwork cards injected by JS -->
+    </section>
+
+    <!-- Architectural Floor Line & Gallery Bench Silhouette -->
+    <div class="mt-20 pt-8 pb-4 relative">
+      <div class="w-full border-b" style="border-color: var(--floor-line);"></div>
+      <div class="flex flex-col items-center -mt-12 sm:-mt-14 pointer-events-none select-none">
+        <svg width="240" height="64" viewBox="0 0 240 64" fill="none" xmlns="http://www.w3.org/2000/svg" class="opacity-90">
+          <rect x="20" y="24" width="200" height="10" rx="1.5" style="fill: var(--bench-fill); stroke: var(--bench-stroke);" stroke-width="1"/>
+          <path d="M40 34 L40 58" style="stroke: var(--bench-stroke);" stroke-width="1.5"/>
+          <path d="M200 34 L200 58" style="stroke: var(--bench-stroke);" stroke-width="1.5"/>
+          <path d="M40 48 L200 48" style="stroke: var(--bench-stroke);" stroke-width="0.75" stroke-dasharray="3 3"/>
+          <ellipse cx="120" cy="59" rx="95" ry="2.5" fill="currentColor" opacity="0.06"/>
+        </svg>
+        <span class="font-mono-tech text-[10px] tracking-[0.2em] mt-2 uppercase" style="color: var(--text-secondary);">
+          SIOO+ // ROOM 02 PILOT — WAVE 02 (2020.04–06)
+        </span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== DETAIL / VIEWER MODAL ==================== -->
+  <div id="focusModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-5 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-6xl max-h-[95vh] rounded-2xl border hairline-border overflow-hidden flex flex-col lg:flex-row shadow-2xl"
+         style="background-color: var(--bg-gallery); color: var(--text-primary);">
+
+      <!-- LEFT STAGE: ROTATING FRAME + HIGH-DPI CANVAS + 3D FLIP -->
+      <div class="lg:w-[60%] flex flex-col border-b lg:border-b-0 lg:border-r hairline-border" style="background-color: var(--bg-panel);">
+        <!-- Stage Top Bar -->
+        <div class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b hairline-border">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalArtId" class="font-mono-tech text-base font-medium tracking-wider">LIB-02</span>
+            <span class="ai-badge text-[10px] font-medium px-2 py-0.5 rounded-full">コード再解釈（AI支援）</span>
+            <span id="modalAngleBadge" class="font-mono-tech text-[11px]" style="color: var(--text-secondary);">0°</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="rotateCurrent(-90)" class="px-2.5 py-1 rounded-lg border hairline-border text-xs hover:opacity-75 transition" title="左へ90°回転">
+              ↺ -90°
+            </button>
+            <button onclick="rotateCurrent(90)" class="px-2.5 py-1 rounded-lg border hairline-border text-xs hover:opacity-75 transition" title="右へ90°回転">
+              ↻ +90°
+            </button>
+            <button id="btnFlip" onclick="toggleFlip()" class="px-3 py-1 rounded-lg text-xs font-medium transition"
+              style="background-color: var(--text-primary); color: var(--bg-gallery);">
+              <span id="btnFlipLabel">裏面を見る</span>
+            </button>
+            <button onclick="closeFocusModal()" class="lg:hidden px-2.5 py-1 rounded-lg border hairline-border text-xs">✕</button>
+          </div>
+        </div>
+
+        <!-- Shared-Seed Pair Instant Switcher Banner (Shown ONLY for LIB-26a / LIB-26b) -->
+        <div id="sharedPairBar" class="hidden px-4 sm:px-5 py-2 border-b hairline-border flex flex-wrap items-center justify-between gap-2"
+             style="background-color: color-mix(in srgb, var(--bg-surface) 88%, #86efac 12%);">
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded border hairline-border font-medium">SEED 2600</span>
+            <span>同じ線（版）を共有する色違いペア</span>
+          </div>
+          <button onclick="switchSharedPair()"
+            class="px-3 py-1 rounded-full text-xs font-medium transition hover:opacity-85 shadow-sm"
+            style="background-color: var(--text-primary); color: var(--bg-gallery);">
+            同じ線（版）のペア切替：LIB-26a ⇄ LIB-26b
+          </button>
+        </div>
+
+        <!-- 3D Flip Stage -->
+        <div class="flex-1 flex items-center justify-center p-4 sm:p-6 min-h-[360px] sm:min-h-[470px] overflow-hidden relative">
+          <div id="flipScene" class="flip-scene">
+            <div id="flipCard" class="flip-card">
+              <!-- FRONT FACE: Unified Rotating Frame + Even Mat + High-DPI Canvas -->
+              <div class="flip-face flex items-center justify-center">
+                <div id="modalFrameBox" class="frame-wrapper frame-white-mat w-full h-full flex items-center justify-center">
+                  <div class="art-inner-bevel w-full h-full overflow-hidden flex items-center justify-center bg-[#FAF9F5]">
+                    <canvas id="modalCanvas" class="w-full h-full block"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BACK FACE: STRICT SEPARATION OF FACTS (SINYA) vs AI FICTION -->
+              <div class="flip-face flip-face-back rounded-sm border border-neutral-300 shadow-xl p-4 sm:p-5 flex flex-col justify-between overflow-y-auto">
+                <div>
+                  <div class="flex items-center justify-between border-b border-neutral-300 pb-2.5 mb-3">
+                    <div>
+                      <span class="font-mono-tech text-[9px] tracking-[0.2em] text-neutral-500 block uppercase">REVERSE CARD // FACTS &amp; AI FICTION</span>
+                      <div class="flex items-center gap-2 mt-0.5">
+                        <span id="backArtId" class="font-mono-tech text-sm font-semibold text-neutral-900">LIB-02</span>
+                        <span id="backSeed" class="font-mono-tech text-[10px] text-neutral-500">SEED 202</span>
+                      </div>
+                    </div>
+                    <span class="text-[9px] px-2 py-0.5 rounded border border-neutral-300 text-neutral-600 bg-white/80">
+                      コード再解釈（AI支援）
+                    </span>
+                  </div>
+
+                  <!-- Two Strictly Separated Tabs -->
+                  <div class="grid grid-cols-2 gap-1.5 mb-3.5 text-[11px]">
+                    <button onclick="setBackTab('fact')" id="tabBtnFact"
+                      class="px-2.5 py-1.5 rounded font-medium bg-neutral-900 text-white transition-colors text-center">
+                      【事実・記録（SINYA）】
+                    </button>
+                    <button onclick="setBackTab('ai')" id="tabBtnAi"
+                      class="px-2.5 py-1.5 rounded font-medium bg-neutral-200/80 text-neutral-700 hover:bg-neutral-300/70 transition-colors text-center">
+                      【AI創作（宇宙暗号ログ）】
+                    </button>
+                  </div>
+
+                  <!-- TAB 1: 【事実・記録（SINYA）】 -->
+                  <div id="backTabFact" class="space-y-3 text-xs leading-relaxed text-neutral-800">
+                    <div class="p-3.5 bg-white/90 border border-neutral-200 rounded space-y-2 text-[11.5px]">
+                      <div class="font-mono-tech text-[10px] tracking-widest text-neutral-500 font-medium">CONFIRMED METADATA (MUSE DESK)</div>
+                      <div class="space-y-1.5">
+                        <div><span class="text-neutral-400">仮ID：</span><span id="factTempId" class="font-mono-tech font-medium"></span></div>
+                        <div><span class="text-neutral-400">特徴・色彩メモ：</span><span id="factFeature"></span></div>
+                        <div><span class="text-neutral-400">裏面記録：</span><span id="factBackRecord" class="font-mono-tech"></span></div>
+                        <div><span class="text-neutral-400">関係・版（シード）：</span><span id="factRelation"></span></div>
+                      </div>
+                    </div>
+                    <p class="text-[10px] text-neutral-500 px-0.5">
+                      ※ 番号（LIB-NN）は2020年3月〜6月ライブラリ向けの当面の仮IDです。ここには確認済みの事実・裏面記録のみを記載しています。
+                    </p>
+                  </div>
+
+                  <!-- TAB 2: 【AI創作（宇宙暗号ログ）】 -->
+                  <div id="backTabAi" class="hidden space-y-3 text-xs leading-relaxed text-neutral-800">
+                    <div class="p-2.5 rounded border border-amber-300/80 bg-amber-50/90 text-amber-950 space-y-1">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded bg-amber-900 text-amber-50 font-mono-tech text-[10px] font-medium">AI創作</span>
+                        <span class="text-[11px] font-medium">Cosmic Cipher フィクションログ</span>
+                      </div>
+                      <p class="text-[10.5px] leading-relaxed text-amber-900">
+                        ※この文章はAIによるフィクション創作です（作者本人の解釈ではありません）
+                      </p>
+                    </div>
+
+                    <div class="p-3.5 bg-white/90 border border-neutral-200 rounded space-y-2">
+                      <div class="font-mono-tech text-[10px] tracking-wider text-neutral-500" id="aiSignalHeader"></div>
+                      <p id="aiSignalBody" class="whitespace-pre-line text-[12px] leading-6 text-neutral-700"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-2.5 mt-3 border-t border-neutral-200 flex items-center justify-between font-mono-tech text-[9.5px] text-neutral-400">
+                  <span>ROOM 02 PILOT // WAVE 02</span>
+                  <span>SIOO+ ARCHIVE</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Animation & Export Bar -->
+        <div class="px-4 py-3 border-t hairline-border space-y-2.5 text-xs" style="background-color: var(--bg-surface);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setAnimMode('static')" data-anim="static" class="anim-pill px-2.5 py-1 rounded-full border hairline-border text-[11px] transition">静止</button>
+              <button onclick="setAnimMode('breeze')" data-anim="breeze" class="anim-pill pill-active px-2.5 py-1 rounded-full border hairline-border text-[11px] transition">微風</button>
+              <button onclick="setAnimMode('wave')" data-anim="wave" class="anim-pill px-2.5 py-1 rounded-full border hairline-border text-[11px] transition">波動</button>
+              <button onclick="setAnimMode('audio')" data-anim="audio" class="anim-pill px-2.5 py-1 rounded-full border hairline-border text-[11px] transition">音連動</button>
+            </div>
+
+            <button onclick="exportCurrentPng()" class="px-3 py-1 rounded-full border hairline-border text-[11px] font-medium hover:opacity-75 transition">
+              ↓ PNG書き出し
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-[11px] shrink-0" style="color: var(--text-secondary);">動きの強さ</span>
+            <input id="intensitySlider" type="range" min="0.2" max="1.6" step="0.1" value="0.6" oninput="setAnimIntensity(this.value)"
+              class="flex-1 cursor-pointer" />
+            <span id="intensityValue" class="font-mono-tech text-[10px] w-8 text-right" style="color: var(--text-secondary);">0.6x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: AUDIO REACTIVE PLAYER & METADATA -->
+      <div class="lg:w-[40%] p-5 sm:p-6 flex flex-col justify-between overflow-y-auto gap-5">
+        <div class="space-y-5">
+          <div class="hidden lg:flex items-center justify-between">
+            <span class="font-mono-tech text-[10px] tracking-[0.2em] uppercase" style="color: var(--text-secondary);">ROOM 02 PILOT VIEWER</span>
+            <button onclick="closeFocusModal()" class="w-8 h-8 rounded-full border hairline-border flex items-center justify-center hover:opacity-70 transition text-sm">✕</button>
+          </div>
+
+          <!-- Quick Factual Summary -->
+          <div class="p-3.5 rounded-xl border hairline-border space-y-1.5 text-xs" style="background-color: var(--bg-surface);">
+            <div class="flex items-center justify-between">
+              <span class="font-mono-tech text-[10px] uppercase tracking-wider" style="color: var(--text-secondary);">WAVE 02 // BATCH 01</span>
+              <span id="panelSeedBadge" class="font-mono-tech text-[10px]" style="color: var(--text-secondary);">SEED 202</span>
+            </div>
+            <div id="panelSummaryText" class="text-[11.5px] leading-relaxed" style="color: var(--text-secondary);"></div>
+          </div>
+
+          <!-- Web Audio API Player + Live Frequency Visualizer -->
+          <div class="p-4 sm:p-5 rounded-xl border hairline-border space-y-4" style="background-color: var(--bg-surface);">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="font-mono-tech text-[10px] tracking-[0.18em] uppercase block" style="color: var(--text-secondary);">SOUND &amp; AUDIO ANALYSER</span>
+                <h3 id="audioTrackTitle" class="text-xs sm:text-sm font-medium mt-0.5 truncate">Ambient Synth // LIB-02</h3>
+              </div>
+              <span id="audioSourceTag" class="font-mono-tech text-[10px] px-2 py-0.5 rounded border hairline-border shrink-0" style="color: var(--text-secondary);">SYNTH</span>
+            </div>
+
+            <div class="flex items-center gap-3.5">
+              <button id="btnPlayAudio" onclick="toggleAudio()"
+                class="w-11 h-11 rounded-full flex items-center justify-center shrink-0 transition-transform active:scale-95"
+                style="background-color: var(--text-primary); color: var(--bg-gallery);">
+                <span id="playIcon" class="text-sm ml-0.5">▶</span>
+              </button>
+              <canvas id="visualizerCanvas" width="240" height="42" class="flex-1 h-10 rounded bg-transparent"></canvas>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t hairline-border">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono-tech text-[10px]" style="color: var(--text-secondary);">VOL</span>
+                <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.55" oninput="setVolume(this.value)"
+                  class="w-20 cursor-pointer" />
+              </div>
+
+              <label class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] px-3 py-1.5 rounded-full border hairline-border hover:opacity-75 transition">
+                <span>♪ Suno音源を読み込む</span>
+                <input id="audioFileInput" type="file" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)" />
+              </label>
+            </div>
+            <p class="text-[10px] leading-relaxed" style="color: var(--text-secondary);">
+              ※ 再生中に「音連動」モードを選ぶと、内蔵シンセや読み込んだSuno音源（MP3/WAV）の周波数に合わせてパターンがリアルタイムに反応します。
+            </p>
+          </div>
+        </div>
+
+        <!-- Prev / Next Footer -->
+        <div class="pt-4 border-t hairline-border flex items-center justify-between text-xs">
+          <button onclick="navigateArtwork(-1)" class="px-3.5 py-2 rounded-lg border hairline-border hover:opacity-75 transition font-mono-tech">← PREV</button>
+          <span id="modalCounter" class="font-mono-tech text-[11px]" style="color: var(--text-secondary);">01 / 06</span>
+          <button onclick="navigateArtwork(1)" class="px-3.5 py-2 rounded-lg border hairline-border hover:opacity-75 transition font-mono-tech">NEXT →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[70] px-4 py-2.5 rounded-lg text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"
+       style="background-color: var(--text-primary); color: var(--bg-gallery);"></div>
+
+  <!-- Hidden Audio Element for Local Suno Tracks -->
+  <audio id="customAudioPlayer" crossorigin="anonymous" loop></audio>
+
+  <script>
+    /* ==========================================================================
+       1. ROOM 02 PILOT — BATCH 01 DATA (5 SETS / 6 WORKS)
+       ========================================================================== */
+    const artworks = [
+      {
+        id: 'LIB-02',
+        group: 'WAVE',
+        seed: 202,
+        rotation: 0,
+        factFeature: '波打つ横列の小さな長方形（橙・黄）',
+        factBackRecord: '裏面なし（制作日の記録なし）',
+        factRelation: '単独パターン（仮ID: LIB-02）',
+        aiSignalHeader: '受信ログ LIB-02 // 信号特性：緩波鍵盤・温暖垂幕',
+        aiSignalBody: '17本の緩やかな水平波のあいだから、無数の小さな矩形の鍵盤が吊り下がるように揺れている。橙、黄、淡い桃、薄い茶、そして無彩色の白。まるで遠い惑星の風鈴か、大気の揺らぎをそのまま五線譜へ刻み込んだ自動演奏ピアノのロールのようだ。',
+        soundProfile: { name: 'Undulating Keys // LIB-02', kind: 'warm', notes: [261.63, 293.66, 329.63, 392.0, 440.0] }
+      },
+      {
+        id: 'LIB-16',
+        group: 'BAND',
+        seed: 160,
+        rotation: 0,
+        factFeature: '黄緑・灰の斜めの階段状の短い線',
+        factBackRecord: '2020/4/30',
+        factRelation: '単独パターン（仮ID: LIB-16）',
+        aiSignalHeader: '受信ログ LIB-16 // 信号特性：斜行階段・新緑パルス',
+        aiSignalBody: '左上から右下へと、小さな階段状のジグザグ断片がぶつかり合うことなく整然と流れ落ちている。約6割は無彩色の白と淡い灰のまま沈黙し、残る4割だけに鮮やかな黄緑とレモンイエローが灯る。春の光の粒が直角の階段を駆け下りていくような軽快な周波数。',
+        soundProfile: { name: 'Diagonal Steps // LIB-16', kind: 'bright', notes: [293.66, 369.99, 440.0, 554.37, 587.33] }
+      },
+      {
+        id: 'LIB-18',
+        group: 'WAVE',
+        seed: 180,
+        rotation: 0,
+        factFeature: '虹色の横縞のジグザグ（濃い塗り）',
+        factBackRecord: '2020/5/3 11:21 AM〜8:56 PM ／ 色数メモ「18色／36色」 ／ 制作に約9.5時間',
+        factRelation: '単独パターン（仮ID: LIB-18）',
+        aiSignalHeader: '受信ログ LIB-18 // 信号特性：全帯域スペクトラム・9.5時間記録',
+        aiSignalBody: '端から端まで隙間なく積み重なった48層の鋸歯状波形。灰から橙、空色、黄、桃、黄緑、群青へと息つく間もなく移り変わる色彩の帯は、宇宙空間のあらゆる周波数帯を一度に受信し切ったスペクトラム・アナライザのようだ。下方へ向かうほど振幅が大きく脈打っている。',
+        soundProfile: { name: 'Full Spectrum Ridge // LIB-18', kind: 'spectrum', notes: [220.0, 261.63, 329.63, 392.0, 493.88, 523.25] }
+      },
+      {
+        id: 'LIB-26a',
+        group: 'PAIR',
+        pairId: 'LIB-26b',
+        seed: 2600,
+        rotation: 0,
+        factFeature: '黄〜橙の淡い輪・粒',
+        factBackRecord: '裏面記録の記載なし',
+        factRelation: 'LIB-26bと同じ線（版）で塗りが違うペア（シード2600共有）',
+        aiSignalHeader: '受信ログ LIB-26a // 信号特性：胞子核・淡光現像（版A）',
+        aiSignalBody: '1つから5つの小さな核が寄り添い、柔らかな外膜に包まれて全面に広がる。外膜の内側は澄んだ白のまま残され、中心の小さな粒だけに淡いレモンイエローと橙の光が灯る。左端の中ほどに一粒だけ紛れ込んだ淡い黄緑の核が、もう一つの現像版（26b）への鍵のように静かに光っている。',
+        soundProfile: { name: 'Luminous Nuclei // LIB-26a', kind: 'warm', notes: [329.63, 392.0, 440.0, 523.25, 659.25] }
+      },
+      {
+        id: 'LIB-26b',
+        group: 'PAIR',
+        pairId: 'LIB-26a',
+        seed: 2600,
+        rotation: 0,
+        factFeature: '黄緑の濃い塗り',
+        factBackRecord: '裏面記録の記載なし',
+        factRelation: 'LIB-26aと同じ線（版）で塗りが違うペア（シード2600共有）',
+        aiSignalHeader: '受信ログ LIB-26b // 信号特性：葉緑膜・濃密現像（版B）',
+        aiSignalBody: 'LIB-26aと完全に同一の線（版）でありながら、外膜の隅々まで豊かな黄緑・苔色・ミントグリーンが満たされた瞬間、信号はまったく別の生態系へと変貌する。白く抜けていた空間が植物の葉脈や藻のコロニーのように息づき、同じ暗号でも観測フィルター次第で世界が一変することを示している。',
+        soundProfile: { name: 'Botanical Membrane // LIB-26b', kind: 'bright', notes: [246.94, 293.66, 369.99, 440.0, 493.88] }
+      },
+      {
+        id: 'LIB-27',
+        group: 'BAND',
+        seed: 270,
+        rotation: 0,
+        factFeature: '淡い青の小さな円の群れが縦の帯状',
+        factBackRecord: '2020/6/8（6/18の可能性もあり、読み取り不確実）',
+        factRelation: '単独パターン（仮ID: LIB-27）',
+        aiSignalHeader: '受信ログ LIB-27 // 信号特性：氷青気泡・6条縦帯',
+        aiSignalBody: '白い余白の回廊によって6〜7本の縦の帯へと隔てられた、無数の小さな泡の群れ。実線と点線が入り混じる繊細な輪郭の内側に、淡い水色と氷青、時折濃い青の三日月のような影が宿る。静かな水槽の中を立ち昇る気泡の柱、あるいは遠い氷惑星からの微弱な縦列信号。',
+        soundProfile: { name: 'Vertical Bubble Drift // LIB-27', kind: 'blue', notes: [196.0, 246.94, 293.66, 392.0, 493.88] }
+      }
+    ];
+
+    /* ==========================================================================
+       2. GLOBAL STATE
+       ========================================================================== */
+    let currentFilter = 'ALL';
+    let currentFrameClass = 'frame-white-mat';
+    let isDarkMode = false;
+    let wallAnimEnabled = true;
+
+    let modalOpen = false;
+    let activeIndex = 0;
+    let isFlipped = false;
+    let animMode = 'breeze'; // 'static' | 'breeze' | 'wave' | 'audio'
+    let animIntensity = 0.6;
+
+    const geomCache = {};
+
+    /* ==========================================================================
+       3. DETERMINISTIC PRNG & PROCEDURAL GEOMETRY BUILDERS (500 x 700 BASE)
+       ========================================================================== */
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    // Shared cluster geometry for LIB-26a and LIB-26b (exact same seed = 2600)
+    function buildSharedClusterGeometry(seed) {
+      if (geomCache['CLUSTER_' + seed]) return geomCache['CLUSTER_' + seed];
+      const W = 500, H = 700;
+      const rng = mulberry32(seed);
+
+      // 1. Relaxed jittered grid (~285 organic nucleus dots)
+      const cols = 15, rows = 20;
+      const padX = 24, padY = 24;
+      const stepX = (W - padX * 2) / (cols - 1);
+      const stepY = (H - padY * 2) / (rows - 1);
+      const dots = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (rng() < 0.05) continue; // slight organic breathing room
+          const x = padX + c * stepX + (rng() - 0.5) * stepX * 0.62;
+          const y = padY + r * stepY + (rng() - 0.5) * stepY * 0.62;
+          const rad = 3.2 + rng() * 2.4;
+          dots.push({
+            id: dots.length,
+            x, y, rad,
+            used: false,
+            phase: rng() * Math.PI * 2,
+            colorRollA: rng(),
+            colorRollB: rng()
+          });
+        }
+      }
+
+      // 2. Group neighboring dots into clusters of 1 to 5 connected dots
+      const clusters = [];
+      const order = dots.map((_, i) => i);
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+
+      for (const idx of order) {
+        if (dots[idx].used) continue;
+        const targetSize = 1 + Math.floor(Math.pow(rng(), 0.85) * 4.4); // 1..5
+        const members = [dots[idx]];
+        const edges = [];
+        dots[idx].used = true;
+
+        while (members.length < targetSize) {
+          let bestDot = null;
+          let bestParent = null;
+          let bestDist = 42; // max link distance
+          for (const m of members) {
+            for (const cand of dots) {
+              if (cand.used) continue;
+              const d = Math.hypot(cand.x - m.x, cand.y - m.y);
+              if (d < bestDist && d > 11) {
+                bestDist = d;
+                bestDot = cand;
+                bestParent = m;
+              }
+            }
+          }
+          if (!bestDot) break;
+          bestDot.used = true;
+          members.push(bestDot);
+          edges.push([bestParent, bestDot]);
+        }
+
+        const cx = members.reduce((s, m) => s + m.x, 0) / members.length;
+        const cy = members.reduce((s, m) => s + m.y, 0) / members.length;
+        clusters.push({
+          members,
+          edges,
+          cx, cy,
+          phase: rng() * Math.PI * 2,
+          fillRollB: rng()
+        });
+      }
+
+      // Mark 1 quiet pale yellow-green accent dot near middle-left edge (for LIB-26a)
+      let accentDotId = -1;
+      let bestScore = Infinity;
+      for (const d of dots) {
+        const score = Math.hypot(d.x - 28, d.y - H * 0.54);
+        if (score < bestScore) { bestScore = score; accentDotId = d.id; }
+      }
+
+      const geom = { kind: 'lib26', clusters, accentDotId };
+      geomCache['CLUSTER_' + seed] = geom;
+      return geom;
+    }
+
+    function buildGeometry(art) {
+      if (art.id === 'LIB-26a' || art.id === 'LIB-26b') {
+        return buildSharedClusterGeometry(art.seed);
+      }
+      if (geomCache[art.id]) return geomCache[art.id];
+
+      const W = 500, H = 700;
+      const rng = mulberry32(art.seed);
+      let data = {};
+
+      if (art.id === 'LIB-02') {
+        // 17 gently undulating horizontal wave lines + vertical dividers + hanging colored tabs
+        const bands = 17;
+        const marginX = 12, marginY = 14;
+        const bandH = (H - marginY * 2) / bands;
+        const waveRows = [];
+        for (let b = 0; b <= bands; b++) {
+          const baseY = marginY + b * bandH;
+          const freq1 = 0.008 + rng() * 0.006;
+          const freq2 = 0.017 + rng() * 0.006;
+          const ph1 = rng() * Math.PI * 2;
+          const ph2 = rng() * Math.PI * 2;
+          const amp1 = 5.5 + rng() * 4.5;
+          const amp2 = 2.0 + rng() * 2.5;
+          waveRows.push({ baseY, freq1, freq2, ph1, ph2, amp1, amp2 });
+        }
+
+        const tabPalette = [
+          null, null, null,
+          'rgba(245, 178, 92, 0.78)',  // soft orange
+          'rgba(250, 214, 102, 0.78)', // warm yellow
+          'rgba(242, 186, 168, 0.74)', // pale peach/salmon
+          'rgba(206, 174, 146, 0.68)', // light tan/brown
+          'rgba(252, 236, 168, 0.72)'  // pale cream yellow
+        ];
+
+        const cols = 42;
+        const stepX = (W - marginX * 2) / cols;
+        const bandTabs = [];
+        for (let b = 0; b < bands; b++) {
+          const tabs = [];
+          for (let c = 0; c < cols; c++) {
+            const x1 = marginX + c * stepX + (rng() - 0.5) * 1.6;
+            const x2 = marginX + (c + 1) * stepX + (rng() - 0.5) * 1.6;
+            const tabRatio = 0.45 + rng() * 0.18;
+            const fill = tabPalette[Math.floor(rng() * tabPalette.length)];
+            tabs.push({ x1, x2, tabRatio, fill, phase: c * 0.25 + b * 0.45 });
+          }
+          bandTabs.push(tabs);
+        }
+        data = { kind: 'lib02', waveRows, bandTabs, bands, marginX };
+      }
+      else if (art.id === 'LIB-16') {
+        // Dense non-overlapping diagonal staircase/crank ribbon polygons (top-left -> bottom-right)
+        const palette = [
+          null, null, null, null, null,
+          'rgba(222, 224, 220, 0.45)', // faint light grey
+          'rgba(154, 214, 96, 0.76)',  // vibrant lime green
+          'rgba(182, 228, 112, 0.78)', // yellow-green
+          'rgba(204, 236, 186, 0.75)', // pale mint
+          'rgba(232, 238, 86, 0.82)'   // lemon yellow
+        ];
+        const ribbons = [];
+        const occupied = [];
+        const cellS = 7.2; // step unit size
+        const isFree = (pts) => {
+          for (const p of pts) {
+            if (p.x < 10 || p.x > W - 10 || p.y < 10 || p.y > H - 10) return false;
+            for (const o of occupied) {
+              if (Math.hypot(p.x - o.x, p.y - o.y) < cellS * 1.35) return false;
+            }
+          }
+          return true;
+        };
+
+        // Pack diagonally across canvas
+        for (let attempt = 0; attempt < 2600; attempt++) {
+          const sx = 14 + rng() * (W - 28);
+          const sy = 14 + rng() * (H - 28);
+          const steps = 3 + Math.floor(rng() * 4); // 3 to 6 steps
+          const thick = 4.6 + rng() * 2.2;
+          const spine = [{ x: sx, y: sy }];
+          let cx = sx, cy = sy;
+          for (let s = 0; s < steps; s++) {
+            cx += cellS * (0.9 + rng() * 0.3);
+            spine.push({ x: cx, y: cy });
+            cy += cellS * (0.9 + rng() * 0.35);
+            spine.push({ x: cx, y: cy });
+          }
+          if (!isFree(spine)) continue;
+          spine.forEach(p => occupied.push(p));
+          const fill = palette[Math.floor(rng() * palette.length)];
+          ribbons.push({
+            spine,
+            thick,
+            fill,
+            cx: (sx + cx) / 2,
+            cy: (sy + cy) / 2,
+            phase: (sx + sy) * 0.015
+          });
+        }
+        data = { kind: 'lib16', ribbons };
+      }
+      else if (art.id === 'LIB-18') {
+        // ~48 tightly stacked horizontal zigzag bands with rich layered spectrum rhythm
+        const bandCount = 48;
+        const marginX = 8, marginY = 10;
+        const spectrum = [
+          'rgba(182, 184, 188, 0.58)', // cool grey
+          'rgba(244, 206, 166, 0.65)', // pale orange
+          'rgba(144, 212, 240, 0.72)', // sky blue/cyan
+          'rgba(116, 204, 238, 0.72)', // cyan
+          'rgba(248, 236, 134, 0.76)', // yellow
+          'rgba(244, 162, 188, 0.76)', // rose pink
+          'rgba(248, 182, 202, 0.70)', // soft pink
+          'rgba(250, 224, 118, 0.78)', // yellow
+          'rgba(168, 224, 146, 0.72)', // lime green
+          'rgba(108, 194, 242, 0.78)', // bright blue
+          'rgba(132, 206, 244, 0.74)', // sky blue
+          'rgba(242, 178, 116, 0.74)', // warm orange
+          'rgba(138, 136, 138, 0.68)', // charcoal grey
+          'rgba(232, 232, 230, 0.45)', // white/silver
+          'rgba(176, 178, 182, 0.56)', // cool grey
+          'rgba(246, 202, 146, 0.72)', // soft orange
+          'rgba(118, 212, 232, 0.76)', // turquoise
+          'rgba(154, 226, 198, 0.72)', // mint
+          'rgba(250, 236, 128, 0.76)', // yellow
+          'rgba(244, 168, 186, 0.74)', // pink
+          'rgba(250, 232, 142, 0.74)', // yellow
+          'rgba(168, 226, 178, 0.70)', // mint
+          'rgba(128, 206, 242, 0.76)', // blue
+          'rgba(244, 186, 126, 0.74)', // orange
+          'rgba(164, 162, 166, 0.60)', // grey
+          'rgba(246, 172, 192, 0.74)', // pink
+          'rgba(250, 232, 126, 0.78)'  // yellow
+        ];
+
+        const ridges = [];
+        let curY = marginY;
+        const avgStep = (H - marginY * 2) / bandCount;
+        for (let b = 0; b <= bandCount; b++) {
+          const progress = b / bandCount;
+          const peakH = 7.5 + progress * 7.5 + (rng() - 0.5) * 2.5;
+          const teeth = Math.round(30 - progress * 8 + (rng() - 0.5) * 3);
+          const pts = [];
+          for (let t = 0; t <= teeth; t++) {
+            const x = marginX + (t / teeth) * (W - marginX * 2) + (t > 0 && t < teeth ? (rng() - 0.5) * 3.5 : 0);
+            const y = curY + (t % 2 === 0 ? -peakH * 0.5 : peakH * 0.5) + (rng() - 0.5) * 2.2;
+            pts.push({ x, y });
+          }
+          const fill = spectrum[Math.floor((b / bandCount) * spectrum.length) % spectrum.length];
+          ridges.push({ pts, fill, phase: b * 0.35, baseY: curY });
+          curY += avgStep * (0.85 + progress * 0.3);
+        }
+        data = { kind: 'lib18', ridges };
+      }
+      else if (art.id === 'LIB-27') {
+        // 6 distinct vertical columns/bands separated by airy white corridors
+        const cols = 6;
+        const marginX = 18;
+        const colStride = (W - marginX * 2) / cols;
+        const bandW = colStride * 0.72;
+        const clusters = [];
+        const blueFills = [
+          null, null,
+          'rgba(176, 218, 246, 0.72)', // pale sky blue
+          'rgba(206, 232, 250, 0.74)', // ice blue
+          'rgba(162, 192, 238, 0.65)', // periwinkle/lavender-blue
+          'rgba(142, 196, 240, 0.68)'  // soft sky
+        ];
+
+        for (let c = 0; c < cols; c++) {
+          const bandLeft = marginX + c * colStride + (colStride - bandW) * 0.5;
+          const count = 24 + Math.floor(rng() * 6);
+          for (let k = 0; k < count; k++) {
+            const cx = bandLeft + 8 + rng() * (bandW - 16);
+            const cy = 18 + (k / count) * (H - 36) + (rng() - 0.5) * 18;
+            const bubbleCount = 2 + Math.floor(rng() * 3); // 2 to 4 tiny circles
+            const bubbles = [];
+            for (let b = 0; b < bubbleCount; b++) {
+              const ang = rng() * Math.PI * 2;
+              const dist = b === 0 ? 0 : (4.5 + rng() * 6.5);
+              const r = 3.2 + rng() * 4.8;
+              const dotted = rng() < 0.34;
+              const fill = blueFills[Math.floor(rng() * blueFills.length)];
+              const hasAccent = rng() < 0.42;
+              bubbles.push({
+                ox: Math.cos(ang) * dist,
+                oy: Math.sin(ang) * dist,
+                r, dotted, fill, hasAccent,
+                accentAng: rng() * Math.PI * 2
+              });
+            }
+            clusters.push({ cx, cy, bubbles, phase: rng() * Math.PI * 2 });
+          }
+        }
+        data = { kind: 'lib27', clusters };
+      }
+
+      geomCache[art.id] = data;
+      return data;
+    }
+
+    /* ==========================================================================
+       4. HIGH-DPI CANVAS RENDERER WITH TRUE 90° ROTATION
+       ========================================================================== */
+    function renderArtworkToCanvas(canvas, art, cssW, cssH, timeSec, mode, intensity, audioLevel) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const ctx = canvas.getContext('2d');
+      const rot = ((art.rotation % 360) + 360) % 360;
+      const isSquare = (currentFrameClass === 'frame-square-mat');
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.fillStyle = '#FAF9F5';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      ctx.translate(cssW / 2, cssH / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+
+      // Base normalized artwork is 500 x 700
+      let scale;
+      if (isSquare) {
+        scale = Math.max(cssW / 500, cssH / 700);
+      } else {
+        const fitW = (rot === 90 || rot === 270) ? cssH : cssW;
+        const fitH = (rot === 90 || rot === 270) ? cssW : cssH;
+        scale = Math.min(fitW / 500, fitH / 700);
+      }
+
+      ctx.scale(scale, scale);
+      ctx.translate(-250, -350);
+
+      drawProceduralArt(ctx, art, timeSec, mode, intensity, audioLevel);
+      ctx.restore();
+    }
+
+    function drawProceduralArt(ctx, art, timeSec, mode, intensity, audioLevel) {
+      const geom = buildGeometry(art);
+      const active = mode !== 'static';
+      const speed = (mode === 'breeze') ? 0.55 : (mode === 'wave' ? 1.15 : 1.0);
+      const t = active ? timeSec * speed : 0;
+      const baseScale = (mode === 'breeze') ? 0.45 : (mode === 'audio' ? (0.25 + audioLevel * 2.1) : 0.85);
+      const amp = active ? intensity * baseScale : 0;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (geom.kind === 'lib02') {
+        const waveY = (row, x) => {
+          const dyn = active ? Math.sin(t * 1.4 + row.ph1 + x * 0.01) * 2.8 * amp : 0;
+          return row.baseY + Math.sin(x * row.freq1 + row.ph1) * row.amp1 + Math.cos(x * row.freq2 + row.ph2) * row.amp2 + dyn;
+        };
+
+        // 1. Vertical dividers & hanging colored tabs per band
+        for (let b = 0; b < geom.bands; b++) {
+          const rTop = geom.waveRows[b];
+          const rBot = geom.waveRows[b + 1];
+          const tabs = geom.bandTabs[b];
+
+          for (const tab of tabs) {
+            const yT1 = waveY(rTop, tab.x1);
+            const yT2 = waveY(rTop, tab.x2);
+            const yB1 = waveY(rBot, tab.x1);
+            const yB2 = waveY(rBot, tab.x2);
+
+            const breathe = active ? Math.sin(t * 1.6 + tab.phase) * 0.06 * amp : 0;
+            const ratio = Math.min(0.75, Math.max(0.32, tab.tabRatio + breathe));
+            const yM1 = yT1 + (yB1 - yT1) * ratio;
+            const yM2 = yT2 + (yB2 - yT2) * ratio;
+
+            // Fine full-height vertical divider
+            ctx.strokeStyle = 'rgba(55, 52, 48, 0.65)';
+            ctx.lineWidth = 0.68;
+            ctx.beginPath();
+            ctx.moveTo(tab.x1, yT1);
+            ctx.lineTo(tab.x1, yB1);
+            ctx.stroke();
+
+            // Hanging rectangular tab
+            ctx.beginPath();
+            ctx.moveTo(tab.x1 + 1.1, yT1);
+            ctx.lineTo(tab.x2 - 1.1, yT2);
+            ctx.lineTo(tab.x2 - 1.1, yM2);
+            ctx.lineTo(tab.x1 + 1.1, yM1);
+            ctx.closePath();
+
+            if (tab.fill) {
+              ctx.fillStyle = tab.fill;
+              ctx.globalAlpha = 0.85 + breathe * 1.5;
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+            ctx.strokeStyle = 'rgba(48, 45, 42, 0.72)';
+            ctx.lineWidth = 0.65;
+            ctx.stroke();
+          }
+        }
+
+        // 2. Undulating horizontal wave lines on top
+        ctx.strokeStyle = '#33312E';
+        ctx.lineWidth = 0.9;
+        for (const row of geom.waveRows) {
+          ctx.beginPath();
+          for (let x = geom.marginX; x <= 500 - geom.marginX; x += 10) {
+            const y = waveY(row, x);
+            if (x === geom.marginX) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+      else if (geom.kind === 'lib16') {
+        ctx.lineWidth = 0.72;
+        ctx.strokeStyle = '#323430';
+
+        for (const rb of geom.ribbons) {
+          const wv = active ? Math.sin(t * 1.8 - rb.phase) : 0;
+          const s = 1 + wv * 0.05 * amp;
+
+          ctx.save();
+          ctx.translate(rb.cx, rb.cy);
+          ctx.scale(s, s);
+          ctx.translate(-rb.cx, -rb.cy);
+
+          // Build closed stepped ribbon polygon from spine
+          const th = rb.thick;
+          ctx.beginPath();
+          const sp = rb.spine;
+          ctx.moveTo(sp[0].x, sp[0].y);
+          for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i].x, sp[i].y);
+          for (let i = sp.length - 1; i >= 0; i--) ctx.lineTo(sp[i].x - th * 0.75, sp[i].y + th * 0.75);
+          ctx.closePath();
+
+          if (rb.fill) {
+            ctx.fillStyle = rb.fill;
+            ctx.globalAlpha = 0.82 + wv * 0.16 * amp;
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = '#FAF9F5';
+            ctx.fill();
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      else if (geom.kind === 'lib18') {
+        const ridges = geom.ridges;
+        const getY = (pt, rIdx) => {
+          if (!active) return pt.y;
+          const mod = Math.sin(t * 2.0 + rIdx * 0.35 + pt.x * 0.015) * 2.4 * amp;
+          return pt.y + mod;
+        };
+
+        // 1. Fill spectrum bands between consecutive zigzag ridges
+        for (let b = 0; b < ridges.length - 1; b++) {
+          const r1 = ridges[b];
+          const r2 = ridges[b + 1];
+          ctx.beginPath();
+          for (let i = 0; i < r1.pts.length; i++) {
+            const p = r1.pts[i];
+            if (i === 0) ctx.moveTo(p.x, getY(p, b));
+            else ctx.lineTo(p.x, getY(p, b));
+          }
+          for (let i = r2.pts.length - 1; i >= 0; i--) {
+            const p = r2.pts[i];
+            ctx.lineTo(p.x, getY(p, b + 1));
+          }
+          ctx.closePath();
+          ctx.fillStyle = r1.fill;
+          ctx.fill();
+        }
+
+        // 2. Fine dark ink zigzag outlines
+        ctx.strokeStyle = 'rgba(42, 42, 40, 0.78)';
+        ctx.lineWidth = 0.72;
+        for (let b = 0; b < ridges.length; b++) {
+          const r = ridges[b];
+          ctx.beginPath();
+          for (let i = 0; i < r.pts.length; i++) {
+            const p = r.pts[i];
+            if (i === 0) ctx.moveTo(p.x, getY(p, b));
+            else ctx.lineTo(p.x, getY(p, b));
+          }
+          ctx.stroke();
+        }
+      }
+      else if (geom.kind === 'lib26') {
+        const isB = (art.id === 'LIB-26b');
+        const memPaletteB = [
+          'rgba(168, 222, 118, 0.72)', // rich yellow-green
+          'rgba(134, 198, 128, 0.72)', // moss green
+          'rgba(182, 232, 174, 0.74)', // mint green
+          'rgba(222, 236, 98, 0.76)',  // lime yellow
+          'rgba(248, 246, 234, 0.85)'  // occasional white/pale cream
+        ];
+
+        for (const cl of geom.clusters) {
+          const wv = active ? Math.sin(t * 1.4 + cl.phase) : 0;
+          const s = 1 + wv * 0.035 * amp;
+
+          ctx.save();
+          ctx.translate(cl.cx, cl.cy);
+          ctx.scale(s, s);
+          ctx.translate(-cl.cx, -cl.cy);
+
+          // Step A: Draw outer organic membrane silhouette (dark ink outline pass)
+          ctx.strokeStyle = '#52524E';
+          ctx.fillStyle = '#52524E';
+          for (const [a, b] of cl.edges) {
+            ctx.lineWidth = 14.5;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+          for (const m of cl.members) {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.rad + 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Step B: Fill inner membrane smoothly (erases internal seams!)
+          const memFill = isB
+            ? memPaletteB[Math.floor(cl.fillRollB * memPaletteB.length)]
+            : '#FAF9F5';
+          ctx.strokeStyle = memFill;
+          ctx.fillStyle = memFill;
+          for (const [a, b] of cl.edges) {
+            ctx.lineWidth = 12.6;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+          for (const m of cl.members) {
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.rad + 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Step C: Draw inner nucleus dots
+          for (const m of cl.members) {
+            let dotFill;
+            if (!isB) {
+              // LIB-26a: luminous pale lemon yellow, soft yellow, occasional light orange + 1 pale yellow-green accent
+              if (m.id === geom.accentDotId) dotFill = 'rgba(176, 224, 134, 0.88)';
+              else if (m.colorRollA < 0.55) dotFill = 'rgba(252, 240, 118, 0.85)';
+              else if (m.colorRollA < 0.82) dotFill = 'rgba(252, 224, 108, 0.82)';
+              else dotFill = 'rgba(248, 192, 104, 0.85)';
+            } else {
+              // LIB-26b: warm yellow, soft orange, pale lime, white
+              if (m.colorRollB < 0.35) dotFill = 'rgba(250, 224, 104, 0.9)';
+              else if (m.colorRollB < 0.55) dotFill = 'rgba(246, 188, 102, 0.88)';
+              else if (m.colorRollB < 0.78) dotFill = 'rgba(222, 240, 152, 0.88)';
+              else dotFill = '#FAF9F5';
+            }
+
+            ctx.beginPath();
+            ctx.arc(m.x, m.y, m.rad, 0, Math.PI * 2);
+            ctx.fillStyle = dotFill;
+            ctx.fill();
+            ctx.lineWidth = 0.65;
+            ctx.strokeStyle = 'rgba(72, 72, 68, 0.72)';
+            ctx.stroke();
+          }
+
+          ctx.restore();
+        }
+      }
+      else if (geom.kind === 'lib27') {
+        for (const cl of geom.clusters) {
+          const dy = active ? Math.sin(t * 1.2 + cl.phase) * 3.8 * amp : 0;
+          const dx = active ? Math.cos(t * 0.9 + cl.phase) * 1.6 * amp : 0;
+
+          for (const b of cl.bubbles) {
+            const x = cl.cx + b.ox + dx;
+            const y = cl.cy + b.oy + dy;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, b.r, 0, Math.PI * 2);
+
+            if (b.fill) {
+              ctx.fillStyle = b.fill;
+              ctx.fill();
+            }
+
+            if (b.hasAccent) {
+              ctx.beginPath();
+              ctx.arc(x + Math.cos(b.accentAng) * b.r * 0.28, y + Math.sin(b.accentAng) * b.r * 0.28, b.r * 0.38, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(102, 148, 214, 0.62)';
+              ctx.fill();
+            }
+
+            ctx.beginPath();
+            ctx.arc(x, y, b.r, 0, Math.PI * 2);
+            ctx.lineWidth = 0.65;
+            ctx.strokeStyle = 'rgba(68, 78, 96, 0.72)';
+            if (b.dotted) ctx.setLineDash([1.6, 2.0]);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+    }
+
+    /* ==========================================================================
+       5. GALLERY WALL RENDERING & FILTERS
+       ========================================================================== */
+    function getFilteredArtworks() {
+      return artworks
+        .map((art, idx) => ({ art, idx }))
+        .filter(({ art }) => currentFilter === 'ALL' || art.group === currentFilter);
+    }
+
+    function getWallFrameMetrics(rot) {
+      if (currentFrameClass === 'frame-square-mat') {
+        return { w: 256, h: 256 };
+      }
+      const isLandscape = (rot === 90 || rot === 270);
+      return isLandscape ? { w: 286, h: 214 } : { w: 232, h: 310 };
+    }
+
+    function renderGallery() {
+      const container = document.getElementById('galleryGrid');
+      const items = getFilteredArtworks();
+      document.getElementById('visibleCountLabel').textContent = `SHOWING: ${items.length} / 6`;
+
+      container.innerHTML = items.map(({ art, idx }) => {
+        const m = getWallFrameMetrics(art.rotation);
+        const angleLabel = art.rotation !== 0 ? ` · ${art.rotation}°` : '';
+        const pairTag = art.pairId
+          ? `<span class="font-mono-tech text-[9px] px-1.5 py-0.5 rounded border hairline-border">SEED 2600</span>`
+          : '';
+        return `
+          <div onclick="openFocusModal(${idx})" class="group cursor-pointer flex flex-col items-center">
+            <div class="w-full h-[320px] flex items-center justify-center">
+              <div class="frame-wrapper ${currentFrameClass} flex items-center justify-center group-hover:-translate-y-1"
+                   style="width:${m.w}px; height:${m.h}px;">
+                <div class="art-inner-bevel w-full h-full overflow-hidden bg-[#FAF9F5]">
+                  <canvas id="wallCanvas_${idx}" class="w-full h-full block"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-3 w-full max-w-[286px] space-y-1 px-0.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono-tech text-xs font-medium tracking-wider">${art.id}</span>
+                  ${pairTag}
+                </div>
+                <span class="ai-badge text-[9px] px-1.5 py-0.5 rounded">コード再解釈（AI支援）</span>
+              </div>
+              <div class="flex items-center justify-between text-[10px]" style="color: var(--text-secondary);">
+                <span class="truncate">${art.factFeature}</span>
+                <span class="font-mono-tech shrink-0 ml-2">SEED ${art.seed}${angleLabel}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      drawWallCanvases(performance.now() * 0.001, true);
+    }
+
+    function drawWallCanvases(timeSec, forceStatic = false) {
+      const items = getFilteredArtworks();
+      const mode = (!forceStatic && wallAnimEnabled) ? 'breeze' : 'static';
+      items.forEach(({ art, idx }) => {
+        const canvas = document.getElementById(`wallCanvas_${idx}`);
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        const w = Math.max(120, Math.round(rect.width));
+        const h = Math.max(120, Math.round(rect.height));
+        renderArtworkToCanvas(canvas, art, w, h, timeSec, mode, 0.55, 0);
+      });
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('pill-active', b.dataset.filter === f));
+      renderGallery();
+    }
+
+    function setFrameStyle(styleClass) {
+      currentFrameClass = styleClass;
+      if (modalOpen) applyModalFrameDimensions();
+      renderGallery();
+    }
+
+    function toggleLighting() {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark-mode', isDarkMode);
+      document.getElementById('lightingIcon').textContent = isDarkMode ? '☾' : '☀';
+      document.getElementById('lightingLabel').textContent = isDarkMode ? '暗室（観測）' : '白壁（昼光）';
+    }
+
+    function toggleWallAnimation() {
+      wallAnimEnabled = !wallAnimEnabled;
+      document.getElementById('wallAnimLabel').textContent = `壁面微風: ${wallAnimEnabled ? 'ON' : 'OFF'}`;
+      document.getElementById('wallAnimDot').className = `w-2 h-2 rounded-full ${wallAnimEnabled ? 'bg-emerald-500' : 'bg-neutral-400'}`;
+      if (!wallAnimEnabled) drawWallCanvases(0, true);
+    }
+
+    /* ==========================================================================
+       6. DETAIL MODAL & SHARED-SEED PAIR SWITCHER
+       ========================================================================== */
+    function applyModalFrameDimensions() {
+      const art = artworks[activeIndex];
+      const rot = ((art.rotation % 360) + 360) % 360;
+      const isLandscape = (rot === 90 || rot === 270);
+      const isSquare = (currentFrameClass === 'frame-square-mat');
+
+      const scene = document.getElementById('flipScene');
+      const frameBox = document.getElementById('modalFrameBox');
+      frameBox.className = `frame-wrapper ${currentFrameClass} w-full h-full flex items-center justify-center`;
+
+      if (isFlipped) {
+        scene.style.width = 'min(92vw, 440px)';
+        scene.style.height = 'min(62vh, 450px)';
+      } else if (isSquare) {
+        scene.style.width = 'min(82vw, 396px)';
+        scene.style.height = 'min(82vw, 396px)';
+      } else if (isLandscape) {
+        scene.style.width = 'min(88vw, 466px)';
+        scene.style.height = 'min(64vw, 344px)';
+      } else {
+        scene.style.width = 'min(76vw, 336px)';
+        scene.style.height = 'min(106vw, 456px)';
+      }
+    }
+
+    function openFocusModal(index) {
+      activeIndex = index;
+      isFlipped = false;
+      modalOpen = true;
+      stopAudio();
+      updateModalContent();
+
+      const modal = document.getElementById('focusModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeFocusModal() {
+      stopAudio();
+      modalOpen = false;
+      const modal = document.getElementById('focusModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      if (!wallAnimEnabled) drawWallCanvases(0, true);
+    }
+
+    function navigateArtwork(delta) {
+      stopAudio();
+      activeIndex = (activeIndex + delta + artworks.length) % artworks.length;
+      isFlipped = false;
+      updateModalContent();
+    }
+
+    function switchSharedPair() {
+      const current = artworks[activeIndex];
+      if (!current.pairId) return;
+      const nextIdx = artworks.findIndex(a => a.id === current.pairId);
+      if (nextIdx === -1) return;
+      // Preserve rotation angle so the viewer sees the exact same line plate change color in place!
+      artworks[nextIdx].rotation = current.rotation;
+      activeIndex = nextIdx;
+      updateModalContent();
+      renderGallery();
+      showToast(`同じ線（SEED 2600）で ${artworks[activeIndex].id} に切り替えました`);
+    }
+
+    function updateModalContent() {
+      const art = artworks[activeIndex];
+      document.getElementById('modalArtId').textContent = art.id;
+      document.getElementById('modalAngleBadge').textContent = `${art.rotation}°`;
+      document.getElementById('modalCounter').textContent = `${String(activeIndex + 1).padStart(2, '0')} / 06`;
+      document.getElementById('panelSeedBadge').textContent = `SEED ${art.seed}`;
+      document.getElementById('panelSummaryText').textContent = `${art.factFeature} ／ ${art.factBackRecord}`;
+
+      // Toggle Shared-Seed Pair Switcher Bar
+      document.getElementById('sharedPairBar').classList.toggle('hidden', !art.pairId);
+
+      document.getElementById('flipCard').classList.toggle('is-flipped', isFlipped);
+      document.getElementById('btnFlipLabel').textContent = isFlipped ? '表面を見る' : '裏面を見る';
+      applyModalFrameDimensions();
+
+      // Backside: TAB 1 【事実・記録（SINYA）】
+      document.getElementById('backArtId').textContent = art.id;
+      document.getElementById('backSeed').textContent = `SEED ${art.seed}`;
+      document.getElementById('factTempId').textContent = art.id;
+      document.getElementById('factFeature').textContent = art.factFeature;
+      document.getElementById('factBackRecord').textContent = art.factBackRecord;
+      document.getElementById('factRelation').textContent = art.factRelation;
+
+      // Backside: TAB 2 【AI創作（宇宙暗号ログ）】
+      document.getElementById('aiSignalHeader').textContent = art.aiSignalHeader;
+      document.getElementById('aiSignalBody').textContent = art.aiSignalBody;
+      setBackTab('fact');
+
+      // Audio info
+      if (art.customAudioUrl) {
+        document.getElementById('audioTrackTitle').textContent = art.customAudioName || `Suno Track // ${art.id}`;
+        document.getElementById('audioSourceTag').textContent = 'SUNO LOCAL';
+      } else {
+        document.getElementById('audioTrackTitle').textContent = art.soundProfile.name;
+        document.getElementById('audioSourceTag').textContent = 'AMBIENT SYNTH';
+      }
+    }
+
+    function rotateCurrent(delta) {
+      const art = artworks[activeIndex];
+      art.rotation = (art.rotation + delta + 360) % 360;
+      document.getElementById('modalAngleBadge').textContent = `${art.rotation}°`;
+      applyModalFrameDimensions();
+      renderGallery();
+    }
+
+    function toggleFlip() {
+      isFlipped = !isFlipped;
+      document.getElementById('flipCard').classList.toggle('is-flipped', isFlipped);
+      document.getElementById('btnFlipLabel').textContent = isFlipped ? '表面を見る' : '裏面を見る';
+      applyModalFrameDimensions();
+    }
+
+    function setBackTab(tab) {
+      const isFact = (tab === 'fact');
+      document.getElementById('backTabFact').classList.toggle('hidden', !isFact);
+      document.getElementById('backTabAi').classList.toggle('hidden', isFact);
+      document.getElementById('tabBtnFact').className = isFact
+        ? 'px-2.5 py-1.5 rounded font-medium bg-neutral-900 text-white transition-colors text-center'
+        : 'px-2.5 py-1.5 rounded font-medium bg-neutral-200/80 text-neutral-700 hover:bg-neutral-300/70 transition-colors text-center';
+      document.getElementById('tabBtnAi').className = !isFact
+        ? 'px-2.5 py-1.5 rounded font-medium bg-amber-900 text-amber-50 transition-colors text-center'
+        : 'px-2.5 py-1.5 rounded font-medium bg-neutral-200/80 text-neutral-700 hover:bg-neutral-300/70 transition-colors text-center';
+    }
+
+    function setAnimMode(mode) {
+      animMode = mode;
+      document.querySelectorAll('.anim-pill').forEach(b => b.classList.toggle('pill-active', b.dataset.anim === mode));
+      if (mode === 'audio' && !isPlaying) startAudio();
+    }
+
+    function setAnimIntensity(val) {
+      animIntensity = parseFloat(val);
+      document.getElementById('intensityValue').textContent = `${animIntensity.toFixed(1)}x`;
+    }
+
+    function exportCurrentPng() {
+      const art = artworks[activeIndex];
+      const rot = ((art.rotation % 360) + 360) % 360;
+      const isSquare = (currentFrameClass === 'frame-square-mat');
+      const isLandscape = (rot === 90 || rot === 270);
+      const w = isSquare ? 1200 : (isLandscape ? 1400 : 1000);
+      const h = isSquare ? 1200 : (isLandscape ? 1000 : 1400);
+
+      const exp = document.createElement('canvas');
+      exp.width = w;
+      exp.height = h;
+      const ctx = exp.getContext('2d');
+      ctx.fillStyle = '#FAF9F5';
+      ctx.fillRect(0, 0, w, h);
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      const scale = isSquare ? Math.max(w / 500, h / 700) : Math.min((isLandscape ? h : w) / 500, (isLandscape ? w : h) / 700);
+      ctx.scale(scale, scale);
+      ctx.translate(-250, -350);
+      drawProceduralArt(ctx, art, performance.now() * 0.001, 'static', 0, 0);
+
+      const link = document.createElement('a');
+      link.download = `SIOO_Room02_${art.id}_${rot}deg.png`;
+      link.href = exp.toDataURL('image/png');
+      link.click();
+      showToast(`${art.id}（コード再解釈・${rot}°）をPNGで書き出しました`);
+    }
+
+    /* ==========================================================================
+       7. WEB AUDIO API + ANALYSERNODE (SYNTH & LOCAL SUNO TRACKS)
+       ========================================================================== */
+    let audioCtx = null, masterGain = null, analyser = null, freqData = null;
+    let mediaElementSource = null, synthTimer = null, isPlaying = false, currentVolume = 0.55;
+
+    function ensureAudioGraph() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = currentVolume * 0.42;
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleAudio() {
+      if (isPlaying) stopAudio();
+      else startAudio();
+    }
+
+    function startAudio() {
+      ensureAudioGraph();
+      const art = artworks[activeIndex];
+      isPlaying = true;
+      document.getElementById('playIcon').textContent = '❚❚';
+
+      if (art.customAudioUrl) {
+        const player = document.getElementById('customAudioPlayer');
+        if (!mediaElementSource) {
+          mediaElementSource = audioCtx.createMediaElementSource(player);
+          mediaElementSource.connect(masterGain);
+        }
+        player.src = art.customAudioUrl;
+        player.play().catch(() => {});
+        return;
+      }
+
+      const profile = art.soundProfile;
+      let step = 0;
+      const playNote = () => {
+        if (!isPlaying || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freq = profile.notes[step % profile.notes.length];
+        step++;
+
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = profile.kind === 'blue' ? 900 : (profile.kind === 'spectrum' ? 1400 : 1150);
+
+        osc.type = profile.kind === 'bright' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const dur = profile.kind === 'bright' ? 1.4 : 2.8;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.4, now + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+        osc.connect(filter); filter.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + dur + 0.1);
+      };
+
+      playNote();
+      synthTimer = setInterval(playNote, profile.kind === 'bright' ? 950 : 1450);
+    }
+
+    function stopAudio() {
+      isPlaying = false;
+      document.getElementById('playIcon').textContent = '▶';
+      if (synthTimer) { clearInterval(synthTimer); synthTimer = null; }
+      const player = document.getElementById('customAudioPlayer');
+      player.pause();
+      player.currentTime = 0;
+    }
+
+    function setVolume(val) {
+      currentVolume = parseFloat(val);
+      if (masterGain && audioCtx) masterGain.gain.setValueAtTime(currentVolume * 0.42, audioCtx.currentTime);
+    }
+
+    function handleAudioUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      stopAudio();
+      artworks[activeIndex].customAudioUrl = URL.createObjectURL(file);
+      artworks[activeIndex].customAudioName = file.name.replace(/\.[^/.]+$/, '');
+      updateModalContent();
+      setAnimMode('audio');
+      startAudio();
+      showToast('Suno音源を読み込み、音連動モードを開始しました');
+      event.target.value = '';
+    }
+
+    function getAudioLevelAndDrawVisualizer() {
+      const visCanvas = document.getElementById('visualizerCanvas');
+      if (!visCanvas) return 0;
+      const ctx = visCanvas.getContext('2d');
+      const w = visCanvas.width, h = visCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      let avg = 0;
+      const bars = 20;
+      const barW = (w - (bars - 1) * 3) / bars;
+      ctx.fillStyle = isDarkMode ? '#E5E4DE' : '#232321';
+
+      if (analyser && isPlaying && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let sum = 0;
+        for (let i = 0; i < bars; i++) {
+          const val = freqData[i] / 255;
+          sum += val;
+          const bh = Math.max(3, val * (h - 4));
+          ctx.globalAlpha = 0.35 + val * 0.65;
+          ctx.fillRect(i * (barW + 3), h - bh, barW, bh);
+        }
+        avg = sum / bars;
+      } else {
+        ctx.globalAlpha = 0.2;
+        for (let i = 0; i < bars; i++) ctx.fillRect(i * (barW + 3), h - 4, barW, 3);
+      }
+      ctx.globalAlpha = 1;
+      return avg;
+    }
+
+    /* ==========================================================================
+       8. MASTER ANIMATION LOOP & INIT
+       ========================================================================== */
+    let lastWallFrame = 0;
+    function animationLoop(nowMs) {
+      const timeSec = nowMs * 0.001;
+
+      if (modalOpen) {
+        const audioLevel = getAudioLevelAndDrawVisualizer();
+        if (!isFlipped) {
+          const canvas = document.getElementById('modalCanvas');
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 10 && rect.height > 10) {
+            renderArtworkToCanvas(canvas, artworks[activeIndex], rect.width, rect.height, timeSec, animMode, animIntensity, audioLevel);
+          }
+        }
+      } else if (wallAnimEnabled && nowMs - lastWallFrame > 55) {
+        lastWallFrame = nowMs;
+        drawWallCanvases(timeSec, false);
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderGallery();
+      requestAnimationFrame(animationLoop);
+    });
+
+    window.addEventListener('resize', () => {
+      if (!modalOpen && !wallAnimEnabled) drawWallCanvases(0, true);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalOpen) closeFocusModal();
+    });
+  </script>
+</body>
+</html>
