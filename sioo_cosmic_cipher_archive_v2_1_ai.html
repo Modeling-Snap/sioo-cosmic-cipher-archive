@@ -2026,5 +2026,23 @@
       }
     });
   </script>
+  <script>
+    /* Shared day / night across all ANNEX pages (remembered in this browser; default: night) */
+    (function () {
+      var KEY = 'sioo_annex_theme';
+      function load() { try { return window.localStorage.getItem(KEY); } catch (e) { return null; } }
+      function save(v) { try { window.localStorage.setItem(KEY, v); } catch (e) {} }
+      var original = window.toggleLighting;
+      if (typeof original !== 'function') return;
+      window.toggleLighting = function () {
+        original.apply(this, arguments);
+        save(document.body.classList.contains('dark-mode') ? 'night' : 'day');
+      };
+      window.addEventListener('DOMContentLoaded', function () {
+        var wantNight = load() !== 'day';
+        if (wantNight !== document.body.classList.contains('dark-mode')) original();
+      });
+    })();
+  </script>
 </body>
 </html>

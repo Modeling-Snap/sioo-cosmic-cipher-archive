@@ -566,18 +566,35 @@
       /* ========================================================================
          3. DAY / NIGHT TOGGLE
          ======================================================================== */
+      var THEME_KEY = 'sioo_annex_theme'; // shared with every room page; default: night
+
+      function loadTheme() {
+        try { return window.localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+      }
+
+      function saveTheme(v) {
+        try { window.localStorage.setItem(THEME_KEY, v); } catch (e) {}
+      }
+
       function setupControls() {
-        var isDay = false;
+        var isDay = loadTheme() === 'day';
         var themeBtn = document.getElementById('themeToggleBtn');
         var themeIcon = document.getElementById('themeIcon');
         var themeText = document.getElementById('themeText');
 
+        function applyTheme() {
+          document.body.classList.toggle('day-mode', isDay);
+          if (themeIcon) themeIcon.textContent = isDay ? '☀' : '☾';
+          if (themeText) themeText.textContent = isDay ? 'DAY / NIGHT' : 'NIGHT / DAY';
+        }
+
+        applyTheme();
+
         if (themeBtn) {
           themeBtn.addEventListener('click', function () {
             isDay = !isDay;
-            document.body.classList.toggle('day-mode', isDay);
-            if (themeIcon) themeIcon.textContent = isDay ? '☀' : '☾';
-            if (themeText) themeText.textContent = isDay ? 'DAY / NIGHT' : 'NIGHT / DAY';
+            applyTheme();
+            saveTheme(isDay ? 'day' : 'night');
           });
         }
       }
