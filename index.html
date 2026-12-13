@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIOO+ // COSMIC CIPHER ARCHIVE — ANNEX</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS: NIGHT (MEDITATIVE CHARCOAL) & DAY (MATTE KENT PAPER)
+       ========================================================================== */
+    :root {
+      --bg: #090b0e;
+      --bg-surface: rgba(16, 19, 25, 0.78);
+      --bg-card-hover: rgba(23, 28, 37, 0.92);
+      --text: #e6e8ec;
+      --text-muted: #9399a6;
+      --text-faint: #5b6270;
+      --accent: #7da7d9;
+      --border: rgba(230, 232, 236, 0.12);
+      --border-strong: rgba(125, 167, 217, 0.36);
+      --badge-bg: rgba(125, 167, 217, 0.08);
+      --tag-bg: rgba(230, 232, 236, 0.05);
+      --status-ready: #6ee7b7;
+      --status-warn: #fcd34d;
+      --ambient-stroke: rgba(125, 167, 217, 0.17);
+      --ambient-fill: rgba(125, 167, 217, 0.065);
+      --shadow: 0 22px 52px rgba(0, 0, 0, 0.5);
+    }
+
+    body.day-mode {
+      --bg: #f7f6f2;
+      --bg-surface: rgba(255, 255, 253, 0.82);
+      --bg-card-hover: rgba(255, 255, 255, 0.98);
+      --text: #1c1e22;
+      --text-muted: #5d626d;
+      --text-faint: #8e94a0;
+      --accent: #3b6998;
+      --border: rgba(28, 30, 34, 0.13);
+      --border-strong: rgba(59, 105, 152, 0.38);
+      --badge-bg: rgba(59, 105, 152, 0.07);
+      --tag-bg: rgba(28, 30, 34, 0.045);
+      --status-ready: #059669;
+      --status-warn: #b45309;
+      --ambient-stroke: rgba(59, 105, 152, 0.16);
+      --ambient-fill: rgba(59, 105, 152, 0.07);
+      --shadow: 0 18px 42px rgba(24, 26, 30, 0.07);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.5s ease, color 0.5s ease;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Full-Viewport Subtle Ambient Canvas */
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Main Container */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 768px) {
+      .shell {
+        padding: 44px 44px 64px;
+      }
+    }
+
+    /* Header */
+    .site-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: var(--badge-bg);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .main-title {
+      margin: 2px 0 0;
+      font-size: clamp(22px, 3.8vw, 38px);
+      font-weight: 300;
+      letter-spacing: 0.13em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .sub-title {
+      margin: 0;
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .theme-btn {
+      appearance: none;
+      background-color: var(--bg-surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-card-hover);
+    }
+
+    .theme-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Curatorial Statement Box */
+    .statement-box {
+      margin: 30px 0 40px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    @media (min-width: 768px) {
+      .statement-box {
+        padding: 26px 30px;
+      }
+    }
+
+    .statement-box p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.95;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .statement-box p + p {
+      margin-top: 12px;
+    }
+
+    /* Section Header */
+    .section-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+    }
+
+    /* 2x2 Responsive Grid */
+    .rooms-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 768px) {
+      .rooms-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 22px;
+      }
+    }
+
+    .room-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      color: inherit;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 24px 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.25s ease,
+                  background-color 0.25s ease,
+                  box-shadow 0.3s ease;
+    }
+
+    .room-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-strong);
+      background-color: var(--bg-card-hover);
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .room-index {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--status-ready);
+    }
+
+    .status-dot.warn {
+      background-color: var(--status-warn);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      line-height: 1.4;
+    }
+
+    .card-subtitle {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .card-desc {
+      margin: 14px 0 18px;
+      font-size: 12.5px;
+      line-height: 1.85;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .spec-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background-color: var(--tag-bg);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+    }
+
+    .file-name {
+      color: var(--text-faint);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .enter-label {
+      color: var(--accent);
+      letter-spacing: 0.14em;
+      flex-shrink: 0;
+      transition: transform 0.22s ease;
+    }
+
+    .room-card:hover .enter-label {
+      transform: translateX(3px);
+    }
+
+    /* Footer */
+    .site-footer {
+      margin-top: 56px;
+      padding-top: 26px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .main-gallery-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .ig-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      font-size: 12px;
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .ig-link:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-card-hover);
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--text-faint);
+      letter-spacing: 0.08em;
+    }
+
+    .drawer-btn {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      color: var(--text-muted);
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 0.2s ease;
+    }
+
+    .drawer-btn:hover {
+      color: var(--accent);
+    }
+
+    /* Inline Path Inspector & Editor Panel */
+    .path-panel {
+      display: none;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .path-panel.open {
+      display: block;
+    }
+
+    .path-panel-note {
+      margin: 0 0 14px;
+      line-height: 1.75;
+      color: var(--text-muted);
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .path-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .path-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .path-field label {
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .path-field input {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .path-field input:focus {
+      border-color: var(--border-strong);
+    }
+
+    .path-actions {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .action-btn {
+      appearance: none;
+      background-color: var(--badge-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 13px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .action-btn:hover {
+      border-color: var(--border-strong);
+      background-color: var(--bg-card-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Subtle Full-Viewport Ambient Canvas (LIB-27 Inspired) -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <div>
+      <!-- HEADER -->
+      <header class="site-header">
+        <div class="header-left">
+          <div class="eyebrow-badge mono">
+            <span class="eyebrow-dot"></span>
+            <span>ANNEX // コード再解釈（AI支援）</span>
+          </div>
+          <h1 class="main-title">SIOO+ // COSMIC CIPHER ARCHIVE</h1>
+          <p class="sub-title">Algorithmic Reinterpretation Wing — Digital Exhibition Entrance</p>
+        </div>
+
+        <button id="themeToggleBtn" class="theme-btn mono" type="button" aria-label="DAY / NIGHT テーマ切替">
+          <span id="themeIcon">☾</span>
+          <span id="themeText">NIGHT / DAY</span>
+        </button>
+      </header>
+
+      <!-- CURATORIAL STATEMENT -->
+      <section class="statement-box" aria-label="別館ステートメント">
+        <p>
+          この別館（ANNEX）は、SINYAによる手描きパターン原画の原本スキャン（本館）とは分離された、「コード再解釈（AI支援）」による二次作品のデジタル展示空間です。
+        </p>
+        <p>
+          収録された作品には上下や正位置の定めがなく、画面や空間に合わせて自由な向きで鑑賞いただけます。また、見る人自身の心象風景や連想を妨げないよう、題名は表に出さず管理番号のみで記録しています。
+        </p>
+      </section>
+
+      <!-- MAIN SECTION: 2x2 EXHIBITION ROOMS -->
+      <main>
+        <div class="section-bar mono">
+          <span>EXHIBITION ROOMS &amp; INSTALLATIONS (04)</span>
+          <span id="envIndicator">GITHUB PAGES ARCHIVE</span>
+        </div>
+
+        <div id="roomsGrid" class="rooms-grid"></div>
+      </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="main-gallery-bar">
+        <span>本館（原本スキャン・Instagram）：</span>
+        <a class="ig-link mono"
+           href="https://www.instagram.com/composition_sioo/"
+           target="_blank"
+           rel="noopener noreferrer">
+          @composition_sioo ↗
+        </a>
+      </div>
+
+      <div class="footer-bottom">
+        <span class="mono">SIOO+ // COSMIC CIPHER ARCHIVE — Code Reinterpretation (AI-Assisted)</span>
+        <button id="drawerToggleBtn" class="drawer-btn" type="button">
+          展示室リンクパスの確認・調整
+        </button>
+      </div>
+
+      <!-- Inline Path Inspector / Editor Panel -->
+      <div id="pathPanel" class="path-panel" aria-label="展示室リンクパスの確認・調整">
+        <p class="path-panel-note">
+          GitHub Pages上のファイル名が異なる場合は、下記から各展示室のHTMLファイル名を直接編集できます（変更はこのブラウザの localStorage に保存されます）。
+        </p>
+        <div id="pathGrid" class="path-grid"></div>
+        <div class="path-actions">
+          <span class="mono" style="font-size: 10.5px; color: var(--text-faint);">
+            ※ 4番目（ARCHIVE // INITIAL &amp; PILOT）は候補ファイル名を自動探索します
+          </span>
+          <div style="display: flex; gap: 8px;">
+            <button id="resetPathsBtn" class="action-btn" type="button">初期値に戻す</button>
+            <button id="savePathsBtn" class="action-btn" type="button">保存して反映</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         1. EXHIBITION ROOMS DATA
+         ======================================================================== */
+      var EXHIBITION_ROOMS = [
+        {
+          id: 'room-01',
+          index: '01',
+          title: 'ROOM 01 // ARCHIVE v2.1',
+          subtitle: '初期14作品アーカイブ（2019–2020）',
+          file: 'sioo_cosmic_cipher_archive_v2_1_ai.html',
+          candidates: [
+            'sioo_cosmic_cipher_archive_v2_1_ai.html'
+          ],
+          description: '系統A〜Dおよび単独作品の初期14点を収録。額ごとの90°回転鑑賞、裏面記録（SINYA）とAI創作ログの分離表示、環境音シンセサイザーを搭載した基本展示室。',
+          tags: ['14 WORKS', '90° ROTATION', 'AMBIENT SYNTH']
+        },
+        {
+          id: 'room-02',
+          index: '02',
+          title: 'ROOM 02 // WAVE 02 (2020.03–06)',
+          subtitle: '春〜初夏 12作品統合展示室（対・3点組）',
+          file: 'sioo_cosmic_cipher_archive_room_02_wave_02_2020_03_06.html',
+          candidates: [
+            'sioo_cosmic_cipher_archive_room_02_wave_02_2020_03_06.html'
+          ],
+          description: '第1陣・第2陣の全12作品を統合。ジグザグ対・三角形対・コの字3点組の即時比較切替と、大画面向けの全画面サイネージモードを備えています。',
+          tags: ['12 WORKS', 'PAIRS & TRIOS', 'SIGNAGE MODE']
+        },
+        {
+          id: 'room-03',
+          index: '03',
+          title: 'INSTALLATION // LIB-27 SIGNAGE',
+          subtitle: 'LIB-27 単体・全画面デジタルアートサイネージ',
+          file: 'lib_27_fullscreen_digital_art_signage_sioo_cosmic_cipher_archive.html',
+          candidates: [
+            'lib_27_fullscreen_digital_art_signage_sioo_cosmic_cipher_archive.html'
+          ],
+          description: '縦帯に漂う淡青の円群を43インチTVなどの大画面比率に自動適応させた単体インスタレーション。操作を止めると3秒でUIが消える瞑想空間仕様。',
+          tags: ['SINGLE WORK', '16:9 / 9:16 ADAPTIVE', 'AUTO-HIDE UI']
+        },
+        {
+          id: 'room-04',
+          index: '04',
+          title: 'ARCHIVE // INITIAL & PILOT EDITION',
+          subtitle: '初期プロトタイプ・パイロット検証版',
+          file: 'sioo_cosmic_cipher_archive_room_02_pilot_wave_02_2020_04_06.html',
+          candidates: [
+            'sioo_cosmic_cipher_archive_room_02_pilot_wave_02_2020_04_06.html',
+            'sioo_cosmic_cipher_archive.html',
+            'sioo_cosmic_cipher_archive_v1.html',
+            'sioo_cosmic_cipher_archive_v2.html',
+            'room02-pilot.html'
+          ],
+          description: '初期読み込み作品およびパイロット構築版のアーカイブ。アルゴリズムの変遷と初期の表現実験を参照するための記録室です。',
+          tags: ['EARLY BUILD', 'PILOT RECORD']
+        }
+      ];
+
+      var STORAGE_KEY = 'sioo_annex_room_paths_v3';
+      var cardNodes = {}; // id -> { linkEl, fileEl, dotEl, statusTextEl }
+
+      /* ========================================================================
+         2. SAFE LOCALSTORAGE HELPERS
+         ======================================================================== */
+      function getOverrides() {
+        try {
+          var raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function setOverrides(obj) {
+        try {
+          if (window.localStorage) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+          }
+        } catch (e) {}
+      }
+
+      function getCurrentPath(room) {
+        var overrides = getOverrides();
+        if (overrides && typeof overrides[room.id] === 'string' && overrides[room.id].trim() !== '') {
+          return overrides[room.id].trim();
+        }
+        return room.file;
+      }
+
+      /* ========================================================================
+         3. SYNCHRONOUS SAFE DOM RENDERING (IMMEDIATE, ZERO NETWORK DEPENDENCY)
+         ======================================================================== */
+      function isHttpProtocol() {
+        try {
+          var p = window.location && window.location.protocol;
+          return p === 'http:' || p === 'https:';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function renderRoomsSync() {
+        var grid = document.getElementById('roomsGrid');
+        if (!grid) return;
+        while (grid.firstChild) {
+          grid.removeChild(grid.firstChild);
+        }
+
+        var httpMode = isHttpProtocol();
+        var envEl = document.getElementById('envIndicator');
+        if (envEl) {
+          envEl.textContent = httpMode ? 'GITHUB PAGES ARCHIVE' : 'SANDBOX PREVIEW';
+        }
+
+        for (var i = 0; i < EXHIBITION_ROOMS.length; i++) {
+          var room = EXHIBITION_ROOMS[i];
+          var href = getCurrentPath(room);
+
+          var card = document.createElement('a');
+          card.className = 'room-card';
+          card.setAttribute('href', href);
+
+          var topWrap = document.createElement('div');
+
+          // Top row: Room index + Status pill
+          var cardTop = document.createElement('div');
+          cardTop.className = 'card-top mono';
+
+          var idxSpan = document.createElement('span');
+          idxSpan.className = 'room-index';
+          idxSpan.textContent = 'ROOM ' + room.index;
+
+          var statusPill = document.createElement('span');
+          statusPill.className = 'status-pill';
+
+          var statusDot = document.createElement('span');
+          statusDot.className = 'status-dot';
+
+          var statusText = document.createElement('span');
+          statusText.textContent = httpMode ? 'CHECKING' : 'READY (PREVIEW)';
+
+          statusPill.appendChild(statusDot);
+          statusPill.appendChild(statusText);
+          cardTop.appendChild(idxSpan);
+          cardTop.appendChild(statusPill);
+
+          // Title & Subtitle
+          var titleEl = document.createElement('h2');
+          titleEl.className = 'card-title';
+          titleEl.textContent = room.title;
+
+          var subEl = document.createElement('p');
+          subEl.className = 'card-subtitle';
+          subEl.textContent = room.subtitle;
+
+          // Description
+          var descEl = document.createElement('p');
+          descEl.className = 'card-desc';
+          descEl.textContent = room.description;
+
+          // Tags
+          var tagRow = document.createElement('div');
+          tagRow.className = 'tag-row mono';
+          for (var t = 0; t < room.tags.length; t++) {
+            var tagSpan = document.createElement('span');
+            tagSpan.className = 'spec-tag';
+            tagSpan.textContent = room.tags[t];
+            tagRow.appendChild(tagSpan);
+          }
+
+          topWrap.appendChild(cardTop);
+          topWrap.appendChild(titleEl);
+          topWrap.appendChild(subEl);
+          topWrap.appendChild(descEl);
+          topWrap.appendChild(tagRow);
+
+          // Footer row: Filename + Enter cue
+          var footerEl = document.createElement('div');
+          footerEl.className = 'card-footer mono';
+
+          var fileEl = document.createElement('span');
+          fileEl.className = 'file-name';
+          fileEl.setAttribute('title', href);
+          fileEl.textContent = href;
+
+          var enterEl = document.createElement('span');
+          enterEl.className = 'enter-label';
+          enterEl.textContent = 'ENTER →';
+
+          footerEl.appendChild(fileEl);
+          footerEl.appendChild(enterEl);
+
+          card.appendChild(topWrap);
+          card.appendChild(footerEl);
+          grid.appendChild(card);
+
+          cardNodes[room.id] = {
+            linkEl: card,
+            fileEl: fileEl,
+            dotEl: statusDot,
+            statusTextEl: statusText
+          };
+        }
+      }
+
+      /* ========================================================================
+         4. SAFE HTTP-ONLY FILE PROBE (NEVER CALLED IN ABOUT:SRCDOC OR FILE://)
+         ======================================================================== */
+      function probeUrl(url) {
+        if (!isHttpProtocol() || typeof window.fetch !== 'function') {
+          return Promise.resolve(false);
+        }
+        try {
+          return window.fetch(url, { method: 'HEAD', cache: 'no-store' })
+            .then(function (res) {
+              return !!(res && res.ok);
+            })
+            .catch(function () {
+              return false;
+            });
+        } catch (e) {
+          return Promise.resolve(false);
+        }
+      }
+
+      function verifyLinksOnHttp() {
+        if (!isHttpProtocol()) {
+          return;
+        }
+        var overrides = getOverrides();
+
+        EXHIBITION_ROOMS.forEach(function (room) {
+          var custom = overrides && typeof overrides[room.id] === 'string' ? overrides[room.id].trim() : '';
+          var queue = custom
+            ? [custom].concat(room.candidates.filter(function (c) { return c !== custom; }))
+            : [room.file].concat(room.candidates.filter(function (c) { return c !== room.file; }));
+
+          var idx = 0;
+          function tryNext() {
+            if (idx >= queue.length) {
+              var nodeWarn = cardNodes[room.id];
+              if (nodeWarn) {
+                nodeWarn.dotEl.className = 'status-dot warn';
+                nodeWarn.statusTextEl.textContent = 'CHECK PATH';
+              }
+              return;
+            }
+            var candidate = queue[idx++];
+            probeUrl(candidate).then(function (ok) {
+              if (ok) {
+                var nodeOk = cardNodes[room.id];
+                if (nodeOk) {
+                  nodeOk.linkEl.setAttribute('href', candidate);
+                  nodeOk.fileEl.textContent = candidate;
+                  nodeOk.fileEl.setAttribute('title', candidate);
+                  nodeOk.dotEl.className = 'status-dot';
+                  nodeOk.statusTextEl.textContent = 'READY';
+                }
+              } else {
+                tryNext();
+              }
+            }).catch(function () {
+              tryNext();
+            });
+          }
+
+          tryNext();
+        });
+      }
+
+      /* ========================================================================
+         5. INLINE PATH EDITOR DRAWER
+         ======================================================================== */
+      function renderPathInputs() {
+        var grid = document.getElementById('pathGrid');
+        if (!grid) return;
+        while (grid.firstChild) {
+          grid.removeChild(grid.firstChild);
+        }
+
+        for (var i = 0; i < EXHIBITION_ROOMS.length; i++) {
+          var room = EXHIBITION_ROOMS[i];
+          var field = document.createElement('div');
+          field.className = 'path-field';
+
+          var label = document.createElement('label');
+          label.className = 'mono';
+          label.setAttribute('for', 'path_input_' + room.id);
+          label.textContent = 'ROOM ' + room.index + ' — ' + room.title;
+
+          var input = document.createElement('input');
+          input.className = 'mono';
+          input.type = 'text';
+          input.id = 'path_input_' + room.id;
+          input.setAttribute('data-room-id', room.id);
+          input.value = getCurrentPath(room);
+
+          field.appendChild(label);
+          field.appendChild(input);
+          grid.appendChild(field);
+        }
+      }
+
+      function setupControls() {
+        var isDay = false;
+        var themeBtn = document.getElementById('themeToggleBtn');
+        var themeIcon = document.getElementById('themeIcon');
+        var themeText = document.getElementById('themeText');
+
+        if (themeBtn) {
+          themeBtn.addEventListener('click', function () {
+            isDay = !isDay;
+            document.body.classList.toggle('day-mode', isDay);
+            if (themeIcon) themeIcon.textContent = isDay ? '☀' : '☾';
+            if (themeText) themeText.textContent = isDay ? 'DAY / NIGHT' : 'NIGHT / DAY';
+          });
+        }
+
+        var drawerBtn = document.getElementById('drawerToggleBtn');
+        var pathPanel = document.getElementById('pathPanel');
+        if (drawerBtn && pathPanel) {
+          drawerBtn.addEventListener('click', function () {
+            var opening = !pathPanel.classList.contains('open');
+            pathPanel.classList.toggle('open', opening);
+            if (opening) renderPathInputs();
+          });
+        }
+
+        var saveBtn = document.getElementById('savePathsBtn');
+        if (saveBtn) {
+          saveBtn.addEventListener('click', function () {
+            var inputs = document.querySelectorAll('#pathGrid input');
+            var next = {};
+            for (var i = 0; i < inputs.length; i++) {
+              var id = inputs[i].getAttribute('data-room-id');
+              var val = inputs[i].value.trim();
+              if (id && val) next[id] = val;
+            }
+            setOverrides(next);
+            renderRoomsSync();
+            verifyLinksOnHttp();
+          });
+        }
+
+        var resetBtn = document.getElementById('resetPathsBtn');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', function () {
+            setOverrides({});
+            renderRoomsSync();
+            renderPathInputs();
+            verifyLinksOnHttp();
+          });
+        }
+      }
+
+      /* ========================================================================
+         6. SUBTLE AMBIENT CANVAS (LIB-27 INSPIRED SLOW BREATHING CIRCLES)
+         ======================================================================== */
+      function initAmbientCanvas() {
+        try {
+          var canvas = document.getElementById('ambientCanvas');
+          if (!canvas || !canvas.getContext) return;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+
+          var vw = window.innerWidth || 1024;
+          var vh = window.innerHeight || 768;
+          var circles = [];
+
+          function rebuildCircles() {
+            vw = window.innerWidth || 1024;
+            vh = window.innerHeight || 768;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.round(vw * dpr);
+            canvas.height = Math.round(vh * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            var count = Math.max(24, Math.min(52, Math.round((vw * vh) / 28000)));
+            circles = [];
+            for (var i = 0; i < count; i++) {
+              circles.push({
+                x: Math.random() * vw,
+                y: Math.random() * vh,
+                r: 4 + Math.random() * 14,
+                filled: Math.random() < 0.42,
+                dotted: Math.random() < 0.36,
+                vx: (Math.random() - 0.5) * 0.08,
+                vy: -(0.05 + Math.random() * 0.13),
+                period: 7 + Math.random() * 7,
+                phase: Math.random() * Math.PI * 2
+              });
+            }
+          }
+
+          function drawFrame(nowMs) {
+            try {
+              var t = nowMs * 0.001;
+              ctx.clearRect(0, 0, vw, vh);
+
+              var isDay = document.body.classList.contains('day-mode');
+              var strokeCol = isDay ? 'rgba(59, 105, 152, 0.16)' : 'rgba(125, 167, 217, 0.17)';
+              var fillCol = isDay ? 'rgba(59, 105, 152, 0.07)' : 'rgba(125, 167, 217, 0.065)';
+
+              ctx.lineWidth = 0.85;
+
+              for (var i = 0; i < circles.length; i++) {
+                var c = circles[i];
+                c.x += c.vx + Math.sin(t * 0.25 + c.phase) * 0.05;
+                c.y += c.vy;
+
+                if (c.y < -30) {
+                  c.y = vh + 30;
+                  c.x = Math.random() * vw;
+                }
+                if (c.x < -30) c.x = vw + 30;
+                if (c.x > vw + 30) c.x = -30;
+
+                var breath = 1 + Math.sin((t / c.period) * Math.PI * 2 + c.phase) * 0.06;
+                var r = c.r * breath;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+
+                if (c.filled) {
+                  ctx.fillStyle = fillCol;
+                  ctx.fill();
+                }
+                if (c.dotted) {
+                  ctx.setLineDash([2, 2.5]);
+                }
+                ctx.strokeStyle = strokeCol;
+                ctx.stroke();
+                ctx.restore();
+              }
+            } catch (e) {}
+            window.requestAnimationFrame(drawFrame);
+          }
+
+          window.addEventListener('resize', rebuildCircles);
+          rebuildCircles();
+          window.requestAnimationFrame(drawFrame);
+        } catch (e) {}
+      }
+
+      /* ========================================================================
+         7. BOOTSTRAP
+         ======================================================================== */
+      function boot() {
+        renderRoomsSync();
+        setupControls();
+        verifyLinksOnHttp();
+        initAmbientCanvas();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
+      } else {
+        boot();
+      }
+    })();
+  </script>
+</body>
+</html>
