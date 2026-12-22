@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIOO+ // COSMIC CIPHER ARCHIVE — ANNEX 2</title>
+<meta name="claude:search" content="手描きパターン原画をClaudeが受け手の側から読み直した二次作品の別館の入口ページ。一室に一作品だけを置き、動く絵・受信記録・作者のメモを分けて見せる。展示室の一覧と、もう一つの別館ANNEXとの関係を載せている。デジタル展示、ジェネラティブアート、オンラインギャラリー。">
+<script>try{var t=localStorage.getItem('sioo_annex_theme');document.documentElement.dataset.theme=t==='day'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0b0e13);--paper:light-dark(#fbfaf6,#131720);--ink:light-dark(#1c1e22,#e6e8ec);--mute:light-dark(#5d626d,#9399a6);--line:light-dark(rgba(28,30,34,.14),rgba(230,232,236,.13));--acc:light-dark(#2f6b5e,#8fd1bd);--chip:light-dark(#fff,#161b25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+@media(min-width:900px){.wrap{padding:32px 28px 64px}}
+header{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+header .t{margin-right:auto}
+.fam{margin:0;font-size:14px;color:var(--mute)}
+h1{margin:2px 0 4px;font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:700}
+.sub{margin:0;color:var(--mute)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.top{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);padding-top:28px}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}}
+.hero{display:block;text-decoration:none;max-width:min(520px,calc(72vh * 500 / 700));width:100%;margin:0 auto}
+.hero canvas{display:block;width:100%;aspect-ratio:500/700;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.12)}
+.hero span{display:block;font-size:14px;color:var(--mute);margin-top:10px}
+.hero:hover canvas{border-color:var(--acc)}
+.statement p{margin:0 0 14px;max-width:38em}
+.statement p:first-child{font-size:clamp(19px,2.2vw,23px);line-height:1.6;font-weight:700}
+h2{font-size:18px;margin:32px 0 12px}
+.pair{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:600px){.pair{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pair div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--paper)}
+.pair b{display:block;margin-bottom:4px}
+.pair .me{border-color:var(--acc)}
+.pair .me b{color:var(--acc)}
+.pair p{margin:0;font-size:15px;color:var(--mute)}
+.rooms{display:grid;gap:12px}
+.room{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;background:var(--paper)}
+.room .n{font-size:14px;color:var(--acc);flex:none;width:5.5em}
+.room .b{flex:1 1 16em}
+.room .b strong{display:block;font-size:18px}
+.room .b small{display:block;font-size:14px;color:var(--mute);line-height:1.6}
+.room .go{flex:none;color:var(--acc);font-weight:700}
+a.room:hover{border-color:var(--acc)}
+.room.wait{border-style:dashed;background:transparent}
+.room.wait .n,.room.wait .go{color:var(--mute);font-weight:400}
+.rules{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-top:8px}
+@media(min-width:760px){.rules{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rules div{border-top:2px solid var(--acc);padding-top:10px}
+.rules b{display:block;font-size:17px;margin-bottom:4px}
+.rules p{margin:0;font-size:15px;color:var(--mute)}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:14px;color:var(--mute)}
+footer a{text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;color:var(--ink)}
+footer a:hover{border-color:var(--acc)}
+footer .proto{flex-basis:100%;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t">
+      <p class="fam">SIOO+ // COSMIC CIPHER ARCHIVE</p>
+      <h1>ANNEX 2</h1>
+      <p class="sub">受け取った側から読む別館（Claude解釈）</p>
+    </div>
+    <button id="theme" type="button">昼にする</button>
+  </header>
+
+  <div class="top">
+    <a class="hero" href="lib-26.html" aria-label="ROOM 01 LIB-26 刷り重ねに入る">
+      <canvas id="cv" width="500" height="700" aria-hidden="true"></canvas>
+      <span>ROOM 01 ・ LIB-26 刷り重ね（いま刷っているところ）</span>
+    </a>
+
+    <div>
+      <div class="statement">
+        <p>届いた信号を、受け取る側に立って読み直す部屋です。</p>
+        <p>この別館は、SINYAの手描きパターン原画（本館）と、Geminiによる二次作品の別館ANNEXの、さらに隣にあります。ここではClaudeが一つの作品だけを時間をかけて読み、その読みを動く絵にしています。線は届いた信号、塗りの違いは受け取った人の心の揺らぎ。訳すたびに少しずつずれていく受信記録は、解読しきれないまま受け取り続けることの記録です。</p>
+      </div>
+
+      <h2>二つの別館</h2>
+      <div class="pair">
+        <div><b>ANNEX（Gemini）</b><p>送り手の側から、「どこから届いた信号か」を物語る。作品の群れを展示室ごとに並べる。</p></div>
+        <div class="me"><b>ANNEX 2（Claude）</b><p>受け手の側から、受け取った揺らぎを刷りとずれで記録する。一つの部屋に一つの作品。</p></div>
+      </div>
+
+      <h2>展示室</h2>
+      <div class="rooms" id="rooms"></div>
+    </div>
+  </div>
+
+  <h2>この別館の決まりごと</h2>
+  <div class="rules">
+    <div><b>一室一作</b><p>一つの部屋には一つの作品だけ。一刷りでは気づかず、しばらく眺めると別の時間が見えてくる速さで動かします。</p></div>
+    <div><b>表と裏を分ける</b><p>表はClaudeの解釈。裏返すと作者の実話（メモと記録）だけが読めます。二つは混ぜません。</p></div>
+    <div><b>ゼロに戻す</b><p>どの部屋にも、次に見る人のために最初の状態へ戻すボタンを置きます。</p></div>
+  </div>
+
+  <footer>
+    <span>つながる場所：</span>
+    <a href="https://www.instagram.com/composition_sioo/">本館（原画）@composition_sioo ↗</a>
+    <a href="https://modeling-snap.github.io/sioo-cosmic-cipher-archive/">ANNEX（Gemini） ↗</a>
+    <a href="https://modeling-snap.github.io/sioo/">SIOO+ 入口 ↗</a>
+    <span class="proto">版の形はANNEXの再構成（固定シード）をそのまま使っていて、原画スキャンではありません。</span>
+  </footer>
+</div>
+<script>
+{
+const ROOMS=[
+  {n:'ROOM 01',t:'LIB-26 刷り重ね',d:'同じ線から二度塗られた26a・26bを、一つの版として刷り続ける。受信記録・裏書き・ゼロに戻す。',href:'lib-26.html'},
+  {n:'ROOM 02',t:'#P005 五か月の余白',d:'8の字の蝶と草を、原画の裏の時間記録どおりに描き足していく。描かなかった159日は日付だけが進む余白に。',href:'p005.html'},
+  {n:'ROOM 03',t:'準備中',d:'次にClaudeが読む一作を選んでいます。',href:''}
+];
+document.getElementById('rooms').innerHTML=ROOMS.map(r=>r.href
+  ?`<a class="room" href="${r.href}"><span class="n">${r.n}</span><span class="b"><strong>${r.t}</strong><small>${r.d}</small></span><span class="go">入る →</span></a>`
+  :`<div class="room wait"><span class="n">${r.n}</span><span class="b"><strong>${r.t}</strong><small>${r.d}</small></span><span class="go">準備中</span></div>`).join('');
+
+const root=document.documentElement,themeBtn=document.getElementById('theme');
+const sync=()=>{themeBtn.textContent=root.dataset.theme==='light'?'夜にする':'昼にする'};
+sync();
+themeBtn.addEventListener('click',()=>{const day=root.dataset.theme!=='light';root.dataset.theme=day?'light':'dark';try{localStorage.setItem('sioo_annex_theme',day?'day':'night')}catch(e){}sync()});
+
+// --- 入口の絵：ROOM 01 の版（シード2600）に、四つの刷りがゆっくり順に伝わる ---
+const W=500,H=700,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function buildPlate(seed){
+  const rng=mulberry32(seed),cols=15,rows=20,pad=24,sx=(W-pad*2)/(cols-1),sy=(H-pad*2)/(rows-1),dots=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    if(rng()<0.05)continue;
+    dots.push({id:dots.length,x:pad+c*sx+(rng()-.5)*sx*.62,y:pad+r*sy+(rng()-.5)*sy*.62,rad:3.2+rng()*2.4,used:false,phase:rng()*Math.PI*2,ra:rng(),rb:rng()});
+  }
+  const clusters=[],order=dots.map((_,i)=>i);
+  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  for(const idx of order){
+    if(dots[idx].used)continue;
+    const target=1+Math.floor(Math.pow(rng(),.85)*4.4),members=[dots[idx]],edges=[];
+    dots[idx].used=true;
+    while(members.length<target){
+      let best=null,par=null,bd=42;
+      for(const m of members)for(const c of dots){if(c.used)continue;const d=Math.hypot(c.x-m.x,c.y-m.y);if(d<bd&&d>11){bd=d;best=c;par=m}}
+      if(!best)break;best.used=true;members.push(best);edges.push([par,best]);
+    }
+    const cx=members.reduce((s,m)=>s+m.x,0)/members.length,cy=members.reduce((s,m)=>s+m.y,0)/members.length;
+    clusters.push({members,edges,cx,cy,phase:rng()*Math.PI*2,fb:rng()});
+  }
+  let accent=-1,bs=Infinity;
+  for(const d of dots){const s=Math.hypot(d.x-28,d.y-H*.54);if(s<bs){bs=s;accent=d.id}}
+  return {clusters,accent};
+}
+const plate=buildPlate(2600),CL=plate.clusters;
+CL.forEach((c,i)=>{c.i=i;c.nb=[]});
+for(const a of CL)for(const b of CL)if(a!==b&&Math.hypot(a.cx-b.cx,a.cy-b.cy)<66)a.nb.push(b.i);
+const dark=()=>root.dataset.theme!=='light';
+const base=()=>dark()?'#131720':'#faf9f5';
+const palB=['rgba(168,222,118,.74)','rgba(134,198,128,.74)','rgba(182,232,174,.76)','rgba(222,236,98,.78)','rgba(248,246,234,.85)'];
+const knot=['#3d5a9e','#2f8f9d','#6b5fb0','#24707a'];
+const herd=['#f0b9c6','#f3cf80','#9fd3ac','#86b9e0','#b9a3dc'];
+const kc=c=>knot[Math.floor((c.phase/(Math.PI*2))*knot.length)%knot.length];
+const PALS=[
+  {mem:()=>base(),dot:m=>m.id===plate.accent?'rgba(176,224,134,.88)':m.ra<.55?'rgba(252,240,118,.85)':m.ra<.82?'rgba(252,224,108,.82)':'rgba(248,192,104,.85)'},
+  {mem:c=>palB[Math.floor(c.fb*palB.length)],dot:m=>m.rb<.35?'rgba(250,224,104,.9)':m.rb<.55?'rgba(246,188,102,.88)':m.rb<.78?'rgba(222,240,152,.88)':base()},
+  {mem:()=>base(),edge:kc,dot:(m,c)=>kc(c)},
+  {mem:c=>herd[Math.min(c.members.length,5)-1],dot:(m,c)=>c.members.length===1?herd[0]:base()}
+];
+const BLANK={mem:()=>base(),dot:()=>base()};
+const state=CL.map(()=>({cur:BLANK,prev:BLANK,t0:-99}));
+const REVEAL=reduce?0.001:0.55,T=()=>performance.now()/1000;
+function paint(c,pal,upto){
+  const n=c.members.length,ol=dark()?'#8a95a8':'#52524e',vis=i=>Math.min(1,Math.max(0,upto-i));
+  ctx.lineCap='round';
+  for(const [a,b] of c.edges){const v=vis(Math.max(c.members.indexOf(a),c.members.indexOf(b)));if(v<=0)continue;ctx.globalAlpha=v;ctx.strokeStyle=pal.mem(c);ctx.lineWidth=12.6;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+  for(let i=0;i<n;i++){const v=vis(i);if(v<=0)continue;const m=c.members[i];ctx.globalAlpha=v;ctx.fillStyle=pal.mem(c);ctx.beginPath();ctx.arc(m.x,m.y,m.rad+4.2,0,Math.PI*2);ctx.fill()}
+  if(pal.edge){
+    for(const pass of [0,1]){
+      ctx.strokeStyle=ctx.fillStyle=pass?pal.edge(c):ol;
+      for(const [a,b] of c.edges){const v=vis(Math.max(c.members.indexOf(a),c.members.indexOf(b)));if(v<=0)continue;ctx.globalAlpha=v;ctx.lineWidth=pass?3.6:5.2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+      for(let i=0;i<n;i++){const v=vis(i);if(v<=0)continue;const m=c.members[i];ctx.globalAlpha=v;ctx.beginPath();ctx.arc(m.x,m.y,m.rad+(pass?0:.8),0,Math.PI*2);ctx.fill()}
+    }
+  }else{
+    for(let i=0;i<n;i++){const v=vis(i);if(v<=0)continue;const m=c.members[i];ctx.globalAlpha=v;ctx.beginPath();ctx.arc(m.x,m.y,m.rad,0,Math.PI*2);ctx.fillStyle=pal.dot(m,c);ctx.fill();ctx.lineWidth=.65;ctx.strokeStyle=ol;ctx.stroke()}
+  }
+  ctx.globalAlpha=1;
+}
+let k=0;
+function wave(){
+  const pal=PALS[k%4],origin=Math.floor(Math.random()*CL.length),start=T(),hop=new Array(CL.length).fill(-1),q=[origin];hop[origin]=0;k++;
+  while(q.length){const i=q.shift();for(const j of CL[i].nb)if(hop[j]<0){hop[j]=hop[i]+1;q.push(j)}}
+  let far=0;hop.forEach(h=>{if(h>far)far=h});
+  CL.forEach((c,i)=>{const st=state[i],h=hop[i]<0?far+1:hop[i];st.prev=(T()-st.t0>=REVEAL)?st.cur:st.prev;st.cur=pal;st.t0=start+(reduce?0:h*.11+((c.phase*7)%1)*.05)});
+}
+const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+function draw(ms){
+  const now=ms/1000,ol=dark()?'#8a95a8':'#52524e';
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=base();ctx.fillRect(0,0,W,H);
+  for(const c of CL){
+    const st=state[c.i],age=now-st.t0,s=reduce?1:1+Math.sin(now*1.1+c.phase)*.012;
+    ctx.save();ctx.translate(c.cx,c.cy);ctx.scale(s,s);ctx.translate(-c.cx,-c.cy);
+    ctx.strokeStyle=ol;ctx.fillStyle=ol;ctx.lineCap='round';
+    for(const [a,b] of c.edges){ctx.lineWidth=14.5;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+    for(const m of c.members){ctx.beginPath();ctx.arc(m.x,m.y,m.rad+5.2,0,Math.PI*2);ctx.fill()}
+    if(age<0)paint(c,st.prev,99);
+    else{const up=age/REVEAL*c.members.length;if(up<c.members.length+1)paint(c,st.prev,99);paint(c,st.cur,up)}
+    ctx.restore();
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+wave();if(!reduce)setInterval(wave,6500);
+}
+</script>
+</body>
+</html>

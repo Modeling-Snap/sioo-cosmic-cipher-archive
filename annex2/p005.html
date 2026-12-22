@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANNEX 2 / ROOM 02 — #P005 五か月の余白</title>
+<meta name="claude:search" content="手描きパターンアート「8の字＝蝶」をもとにした、Claude解釈による動く二次作品の展示室。作品の裏に残された制作時間の記録どおりに、蝶と草が描き足されていき、描かれなかった五か月は日付だけが進む余白になる。生成アート、ジェネラティブアート、タイムラプス的なインタラクティブな絵。">
+<script>try{var t=localStorage.getItem('sioo_annex_theme');document.documentElement.dataset.theme=t==='day'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#0f1218);--paper:light-dark(#fbfaf6,#131720);--ink:light-dark(#1c1e22,#e6e8ec);--mute:light-dark(#5d626d,#9399a6);--line:light-dark(rgba(28,30,34,.14),rgba(230,232,236,.14));--acc:light-dark(#2f6b5e,#8fd1bd);--chip:light-dark(#fff,#1a1f2a);--grass:light-dark(#5f9e52,#7fbf6f);--sun:light-dark(#d9b23a,#f2d675)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+nav{max-width:1240px;margin:0 auto;padding:16px 16px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;font-size:14px;color:var(--mute)}
+nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--acc)}
+nav .wing{margin-right:auto}
+@media(min-width:900px){nav{padding:24px 28px 0}}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;padding:24px 28px 56px}.stage{position:sticky;top:20px}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px}
+.flip,.bar,.clock{width:100%;max-width:min(560px,calc(70vh * 500 / 700))}
+.flip{perspective:1600px}
+.inner{display:grid;transition:transform .8s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}
+.flip.on .inner{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;gap:10px}
+.back{transform:rotateY(180deg);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:26px 24px;box-shadow:0 18px 40px rgba(0,0,0,.08)}
+.flip.on .front,.flip:not(.on) .back{pointer-events:none}
+.rec{border-left:3px solid var(--acc);padding:4px 0 4px 12px;min-height:7.2em}
+.rec .no{font-size:13px;color:var(--mute)}
+.rec .jp{font-size:19px;font-weight:700;line-height:1.4;margin:2px 0}
+.rec .en{font-size:15px;font-style:italic}
+.rec .re{font-size:14px;color:var(--mute)}
+.back h3{font-size:19px;margin:0 0 4px}
+.back .k{font-size:13px;color:var(--mute);margin:0 0 16px}
+.back pre{font:15px/1.9 "Zen Kaku Gothic New",sans-serif;margin:0 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:4px;white-space:pre-wrap}
+.back dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:14px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.back dt{color:var(--mute)}.back dd{margin:0}
+@media(prefers-reduced-motion:reduce){.inner{transition:none}}
+canvas{display:block;width:100%;aspect-ratio:500/700;background:var(--paper);border:1px solid var(--line);border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.08);cursor:pointer;touch-action:manipulation}
+.clock .day{font-size:clamp(26px,3.4vw,34px);font-weight:700;line-height:1.1}
+.clock .sub{font-size:14px;color:var(--mute);margin-top:2px}
+.track{position:relative;height:10px;border-radius:999px;background:var(--line);margin:14px 0 6px}
+.track .fill{position:absolute;inset:0 auto 0 0;border-radius:999px;background:var(--acc);opacity:.5}
+.track i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--ink);transform:translateX(-2px)}
+.track i.g{background:var(--grass)}
+.ends{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.ends span:nth-child(2){text-align:center}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.08;margin:4px 0 8px;font-weight:700}
+.room{font-size:14px;color:var(--acc);margin:0}
+.lead{color:var(--mute);margin:0 0 22px;max-width:36em}
+h2{font-size:17px;margin:26px 0 8px}
+p{margin:0 0 10px;max-width:38em}
+.read p b{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,nav a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+button.zero{min-height:60px;padding:10px 26px;font-size:20px;font-weight:700;background:var(--acc);color:var(--paper);border-color:var(--acc);margin-right:auto}
+button.zero:active{transform:scale(.97)}
+ol{margin:6px 0 0;padding-left:0;list-style:none;font-size:15px}
+ol li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);color:var(--mute)}
+ol li b{flex:none;width:1.2em;text-align:center}
+ol li.now{color:var(--ink);font-weight:700}
+ol li.done{color:var(--ink)}
+ol li.gap{font-style:italic}
+.note{font-size:13px;color:var(--mute);border-top:1px solid var(--line);margin-top:26px;padding-top:12px}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html">← ANNEX 2 入口</a>
+  <span class="wing">ROOM 02 ／ 一室一作</span>
+  <button id="theme" type="button">昼にする</button>
+</nav>
+<main>
+  <div class="stage">
+    <div class="flip" id="flip">
+      <div class="inner">
+        <div class="face front" id="front">
+          <canvas id="cv" width="500" height="700" aria-label="8の字の蝶と草の線が、作品の裏に残された時間の記録どおりに描き足されていく絵。触れると近くの蝶が羽ばたく"></canvas>
+          <div class="rec" aria-live="polite">
+            <div class="no" id="recNo">受信記録</div>
+            <div class="jp" id="recJp"></div>
+            <div class="en" id="recEn" lang="en"></div>
+            <div class="re" id="recRe"></div>
+          </div>
+        </div>
+        <div class="face back" id="back" aria-hidden="true">
+          <h3>裏書き（作者の記録）</h3>
+          <p class="k">表はAIの解釈。ここは原画の裏に残された記録そのままです。</p>
+          <pre>2019.7/5 21:24〜21:47 (33') 33'
+7/6 8:33〜8:45 (12') 45'
+7/7 10:37〜12:17 (1h40') 2h25'
+18:15〜19:06 (49') 3h14'
+7/9 8:18〜9:39 (21') 3h35' (Butfly side)
+12/15 20:35〜22:03 (1h28') 5h03' grass</pre>
+          <dl>
+            <dt>作品</dt><dd>#P005　8の字＝蝶</dd>
+            <dt>画材</dt><dd>色鉛筆</dd>
+            <dt>制作時期</dt><dd>2019年7月〜12月</dd>
+            <dt>制作時間</dt><dd>合計5時間03分（記録による）</dd>
+            <dt>署名</dt><dd>なし</dd>
+            <dt>作者の言葉</dt><dd>（本人の言葉があれば追記）</dd>
+            <dt>原画</dt><dd>本館（Instagram @composition_sioo）で</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div class="clock" aria-live="off">
+      <div class="day" id="day">2019年7月5日</div>
+      <div class="sub" id="sub">これから描きはじめます</div>
+      <div class="track" id="track"><div class="fill" id="fill"></div></div>
+      <div class="ends"><span>7月5日</span><span>描かなかった159日</span><span>12月15日</span></div>
+    </div>
+    <div class="bar">
+      <button id="zero" class="zero">ゼロに戻す</button>
+      <button id="turn" aria-pressed="false">裏返す</button>
+      <button id="fly" aria-pressed="false">蝶を飛ばす</button>
+    </div>
+  </div>
+  <section>
+    <p class="room">ANNEX 2 ／ ROOM 02</p>
+    <h1>#P005 五か月の余白</h1>
+    <p class="lead">8の字の蝶と草の一枚を、原画の裏に残された時間の記録どおりに描き直していく部屋です。ふつうの速さでは記録の6分を1秒にして、描いた時間だけ8の字と草が一筆ずつ増えます（全体で1分ほど）。美術館のようにゆったり見るときは「ゆっくり」で1分を1秒にできます。描かれなかった五か月は、日付だけが進む余白として流れます。絵に触れると、近くの蝶が羽ばたきます。「蝶を飛ばす」を押すと、描き終えた蝶が飛び立ち、もう一度押すと元の場所に戻ってとまります。「ゼロに戻す」を押すと、次の人のために白い紙から始め直します。</p>
+
+    <h2>速さ</h2>
+    <div class="chips" id="speed"></div>
+    <div class="row" style="margin-top:12px"><button id="snd" aria-pressed="false">音</button></div>
+
+    <h2>描いた回</h2>
+    <ol id="log"></ol>
+
+    <div class="read">
+      <h2>Claudeの読み</h2>
+      <p><b>構造：</b>大きさも向きもばらばらな8の字が112、そのすき間に短い草の線が185。作者の作風どおり、どのモチーフも最初は重なりません。8の字は円を二つ並べたものではなく、交点から出て一筆で出発点へ戻ってくる、終わらない線として描いています。左上だけ小さな8の字が集まっていて、そこが群れの遠い所に見えます。</p>
+      <p><b>時間：</b>裏の記録では、7月5日から9日までの4日間・5回で3時間35分、蝶を描いています。そこから159日あいて、12月15日の1時間28分で草が足され、合計5時間03分になりました。描いた時間より、描かなかった時間のほうがずっと長い一枚です。作者によれば、ここまで細かく時間を記録した原画は、この一枚だけかもしれません。</p>
+      <p><b>展開：</b>そこでこの部屋では、作品をそれ自身の時計で再生します。記録のある時間だけ線が増え、記録のない159日は余白として、蝶だけが羽ばたき、日付だけが進みます。7月9日の「Butfly side」を蝶の側の仕上げと読んで、黄の灯りはこの回に置きました（これはClaudeの読みで、記録にあるのは言葉だけです）。どの蝶から描かれるかの順番は、開くたび・「ゼロに戻す」を押すたびに変わります。</p>
+      <p><b>受け手：</b>信号は一度では受け取りきれない。五か月たって足もとに届いた草は、遅れて届いた返事だと読みました。ROOM 01が「刷りを重ねる」部屋なら、ここは「待つ」部屋です。</p>
+      <p><b>遊び：</b>記録をたどり終えたあとは、少しだけ絵本のように遊べます。8の字の両輪を羽に見立て、輪を閉じたり開いたりして羽ばたかせ、紙の上を飛ばします。とまるときは必ず元の場所に戻るので、作者の配置は崩れません。</p>
+    </div>
+    <p class="note">蝶と草の数と大きさは、ANNEXのRoom 01で#P005を描いているシード5050の再構成に合わせ、重ならないように置き直しています（原画スキャンではありません）。日付と時間は原画の裏の記録のとおりで、記録の分数は書かれた数字のまま使っています。</p>
+  </section>
+</main>
+<script>
+{
+const root=document.documentElement,themeBtn=document.getElementById('theme');
+const syncTheme=()=>{themeBtn.textContent=root.dataset.theme==='light'?'夜にする':'昼にする'};
+syncTheme();
+themeBtn.addEventListener('click',()=>{const day=root.dataset.theme!=='light';root.dataset.theme=day?'light':'dark';try{localStorage.setItem('sioo_annex_theme',day?'day':'night')}catch(e){}syncTheme()});
+
+const W=500,H=700,cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function mulberry32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+
+// --- 形（シード5050、ANNEXのRoom 01と同じ組み立て方） ---
+// 数と大きさはANNEXと同じ。作者の作風に合わせ、蝶も草も最初から重ならないように置き直す（動きの中で触れ合うのは可）。
+const rng=mulberry32(5050),BF=[],GR=[];
+const free=(x,y,R)=>BF.every(o=>Math.hypot(o.x-x,o.y-y)>=o.R+R)&&GR.every(o=>Math.hypot(o.cx-x,o.cy-y)>=o.R+R);
+for(let n=0;BF.length<112&&n<60000;n++){
+  const x=22+rng()*(W-44),y=22+rng()*(H-44);
+  const isTopLeft=(x<W*0.45&&y<H*0.45);
+  const size=isTopLeft?(7+rng()*7):(10+rng()*13.5),R=size*.98+2.5;
+  if(x-R<8||x+R>W-8||y-R<8||y+R>H-8||!free(x,y,R))continue;
+  BF.push({x,y,size,R,angle:rng()*Math.PI*2,filled:size>13&&rng()<0.72,phase:rng()*Math.PI*2,kick:-99,
+    // 手で描く8の字のくせ：左右の輪の大きさ、ふくらみ、わずかな揺れ
+    kl:.86+rng()*.28,kh:.68+rng()*.2,wb:rng()*Math.PI*2});
+}
+for(let n=0;GR.length<185&&n<60000;n++){
+  const x=16+rng()*(W-32),y=16+rng()*(H-32),len=6+rng()*7,angle=-1.2+(rng()-0.5)*0.9;
+  const cx=x+Math.cos(angle)*len/2,cy=y+Math.sin(angle)*len/2,R=len/2+2.5;
+  if(!free(cx,cy,R))continue;
+  GR.push({x,y,len,angle,cx,cy,R,phase:rng()*Math.PI*2});
+}
+// --- 飛ばす：描き終えた蝶が羽ばたいて飛び立ち、もう一度押すと元の場所に戻ってとまる ---
+let flying=false,rdt=0;
+BF.forEach(b=>{b.st='rest';b.px=b.x;b.py=b.y;b.pa=b.angle;b.fr=8+Math.random()*4});
+function takeOff(b,now){b.st='fly';b.t0=now+Math.random()*1.4;b.hd=Math.random()*Math.PI*2;b.px=b.x;b.py=b.y;b.pa=b.angle}
+const adiff=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
+function move(b,now){ // 戻り値は羽の開き（1で止まっている形）
+  if(b.st==='fly'){
+    if(now<b.t0)return 1;
+    const up=Math.min(1,(now-b.t0)/1),m=60;
+    b.hd+=(Math.random()-.5)*2.6*rdt;
+    if(b.px<m||b.px>W-m||b.py<m||b.py>H-m)b.hd+=adiff(b.hd,Math.atan2(H/2-b.py,W/2-b.px))*1.6*rdt;
+    const v=(26+b.size*1.6)*up;
+    b.px+=Math.cos(b.hd)*v*rdt;b.py+=Math.sin(b.hd)*v*rdt-Math.sin(now*3+b.phase)*4*rdt;
+    b.pa+=adiff(b.pa,b.hd-Math.PI/2)*Math.min(1,rdt*3*up);
+    return 1-(1-(.3+.7*Math.abs(Math.sin(now*b.fr+b.phase))))*up;
+  }
+  if(b.st==='home'){
+    const k=Math.min(1,(now-b.t0)/1.8),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    b.px=b.hx+(b.x-b.hx)*e;b.py=b.hy+(b.y-b.hy)*e;b.pa=b.ha+adiff(b.ha,b.angle)*e;
+    if(k>=1){b.st='rest';b.px=b.x;b.py=b.y;b.pa=b.angle;return 1}
+    return 1-(1-(.3+.7*Math.abs(Math.sin(now*b.fr+b.phase))))*(1-e);
+  }
+  return 1;
+}
+function land(now){BF.forEach(b=>{if(b.st==='fly'){b.st='home';b.t0=now;b.hx=b.px;b.hy=b.py;b.ha=b.pa}})}
+// 8の字の道筋（交点から出て右の輪、交点を抜けて左の輪へ、一筆で戻る）
+function eight(b,p,fx=1){
+  const a=b.size*.95,h=b.size*b.kh,pts=[],N=72,end=Math.max(1,Math.round(N*p));
+  for(let j=0;j<=end;j++){
+    const t=j/N*Math.PI*2,side=t<Math.PI?1:b.kl;
+    pts.push([a*Math.sin(t)*side*fx,h*Math.sin(t)*Math.cos(t)*side+b.size*.025*Math.sin(3*t+b.wb)]);
+  }
+  ctx.beginPath();pts.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));
+}
+
+// --- 裏の記録（書かれた数字のまま）。dayは7月5日から数えた日 ---
+const S=[
+  {d:'7月5日',tm:'21:24〜21:47',m:33,cum:33,day:0,w:'蝶'},
+  {d:'7月6日',tm:'8:33〜8:45',m:12,cum:45,day:1,w:'蝶'},
+  {d:'7月7日',tm:'10:37〜12:17',m:100,cum:145,day:2,w:'蝶'},
+  {d:'7月7日',tm:'18:15〜19:06',m:49,cum:194,day:2,w:'蝶'},
+  {d:'7月9日',tm:'8:18〜9:39',m:21,cum:215,day:4,w:'Butfly side'},
+  {d:'12月15日',tm:'20:35〜22:03',m:88,cum:303,day:163,w:'grass'}
+];
+const GAPDAYS=159,LASTDAY=163;
+const RECS=[
+  {no:'受信記録 第1回（7月5日の夜）',jp:'ひとつ目の輪。まだ何かはわからない。',en:'The first loop. I cannot tell what it is yet.',re:'最初の輪。それが何か、まだ言えない。'},
+  {no:'受信記録 第2回（7月6日の朝）',jp:'同じ形が、もう一度来た。',en:'The same shape came once more.',re:'同じ形が、ふたたびやって来た。'},
+  {no:'受信記録 第3回（7月7日の昼）',jp:'数えきれない。羽ばたいている。',en:'Too many to count. They are fluttering.',re:'数えられないほど。羽を打っている。'},
+  {no:'受信記録 第4回（7月7日の夕方）',jp:'どれも、終わらない一本の線でできている。',en:'Each one is made of a single line that never ends.',re:'どれも、終わることのない一本の線でできている。'},
+  {no:'受信記録 第5回（7月9日の朝）',jp:'蝶の側から、灯りをともす。',en:'From the side of the butterflies, a light is lit.',re:'蝶のほうから、明かりがともる。'},
+  {no:'受信記録 第6回（12月15日の夜）',jp:'五か月たって、足もとに草が生えた。',en:'Five months on, grass has grown underfoot.',re:'五か月ののち、足元に草が育った。'}
+];
+const GAPREC={no:'受信記録（余白）',jp:'返事はまだ来ない。蝶だけが飛んでいる。',en:'No reply yet. Only the butterflies fly.',re:'まだ答えはない。飛んでいるのは蝶だけ。'};
+const DONEREC={no:'受信記録（受け取り終えて）',jp:'待っていた時間も、この絵の一部だった。',en:'The time spent waiting was part of the picture too.',re:'待った時間もまた、この絵だった。'};
+
+// --- 再生の段取り：記録の1分を1秒に。回の間は短い間、7月9日から12月15日までは長い余白 ---
+const U=1,OPEN=6,BETWEEN=4,GAP=60,SEG=[];
+let cur=OPEN;
+S.forEach((s,i)=>{const pre=i===0?0:(i===5?GAP:BETWEEN);const p0=cur;cur+=pre;SEG.push({i,pre0:p0,a:cur,b:cur+s.m*U});cur+=s.m*U});
+const END=cur;
+let plan=null;
+function makePlan(){
+  const r=mulberry32((Date.now()%100000)|0),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const bt=new Array(BF.length),ft=new Array(BF.length).fill(Infinity),gt=new Array(GR.length);
+  const order=shuf(BF.map((_,i)=>i));let k=0;
+  for(let s=0;s<4;s++){
+    const until=Math.round(BF.length*S[s].cum/194),n=until-k,g=SEG[s];
+    for(let j=0;j<n;j++,k++)bt[order[k]]=g.a+(g.b-g.a)*(j+r()*.8)/n;
+  }
+  const fills=shuf(BF.map((b,i)=>b.filled?i:-1).filter(i=>i>=0)),g4=SEG[4];
+  fills.forEach((idx,j)=>ft[idx]=g4.a+(g4.b-g4.a)*(j+r()*.8)/fills.length);
+  const go=shuf(GR.map((_,i)=>i)),g5=SEG[5];
+  go.forEach((idx,j)=>gt[idx]=g5.a+(g5.b-g5.a)*(j+r()*.8)/go.length);
+  return {bt,ft,gt,rang:new Set(),rb:{},rf:{},rg:{}};
+}
+plan=makePlan();
+
+// --- いまの日付と時間 ---
+const base=new Date(2019,6,5);
+const fmt=day=>{const d=new Date(base);d.setDate(d.getDate()+Math.floor(day));return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
+const hm=m=>`${Math.floor(m/60)}時間${String(Math.floor(m%60)).padStart(2,'0')}分`;
+function where(pt){
+  if(pt<OPEN)return {kind:'open',day:0,cum:0};
+  for(const g of SEG){
+    const s=S[g.i],prevCum=g.i?S[g.i-1].cum:0,prevDay=g.i?S[g.i-1].day:0;
+    if(pt<g.a){const f=(pt-g.pre0)/(g.a-g.pre0);return {kind:g.i===5?'gap':'between',i:g.i,day:prevDay+(s.day-prevDay)*f,cum:prevCum}}
+    if(pt<g.b)return {kind:'session',i:g.i,day:s.day,cum:prevCum+(pt-g.a)/U};
+  }
+  return {kind:'done',day:LASTDAY,cum:303};
+}
+
+// --- 表示 ---
+const $=id=>document.getElementById(id);
+$('track').insertAdjacentHTML('beforeend',S.map((s,i)=>`<i class="${i===5?'g':''}" style="left:${s.day/LASTDAY*100}%"></i>`).join(''));
+let lastKey='';
+function showRec(r){$('recNo').textContent=r.no;$('recJp').textContent=r.jp;$('recEn').textContent=r.en;$('recRe').textContent='訳し戻すと：'+r.re}
+function clearRec(){$('recNo').textContent='受信記録';$('recJp').textContent='';$('recEn').textContent='';$('recRe').textContent=''}
+function ui(w){
+  $('fill').style.width=(w.day/LASTDAY*100)+'%';
+  $('day').textContent=fmt(w.day);
+  let sub='';
+  if(w.kind==='open')sub='これから描きはじめます';
+  else if(w.kind==='session')sub=`第${w.i+1}回 ${S[w.i].tm}（${S[w.i].w}） ・ 描いた時間 合計 ${hm(w.cum)}`;
+  else if(w.kind==='between')sub=`次の回まで ・ 描いた時間 合計 ${hm(w.cum)}`;
+  else if(w.kind==='gap')sub=`描いていない日 ${Math.max(1,Math.ceil(w.day-4))}日目／${GAPDAYS}日 ・ 合計 ${hm(w.cum)}のまま`;
+  else sub=`描いた時間 合計 ${hm(303)} ・ 受け取り終えました`;
+  $('sub').textContent=sub;
+  const key=w.kind+(w.i??'');
+  if(key===lastKey)return;lastKey=key;
+  if(w.kind==='session')showRec(RECS[w.i]);else if(w.kind==='gap')showRec(GAPREC);else if(w.kind==='done')showRec(DONEREC);else if(w.kind==='open')clearRec();
+  const doneUpTo=w.kind==='done'?6:w.kind==='session'?w.i:(w.i??0);
+  const rows=S.map((s,i)=>{const st=i<doneUpTo?'done':(w.kind==='session'&&i===w.i)?'now':'';return `<li class="${st}"><b>${st==='done'?'✓':st==='now'?'●':'・'}</b><span>第${i+1}回 ${s.d} ${s.tm}（${s.m}分）${s.w==='蝶'?'':' '+s.w}</span></li>`});
+  rows.splice(5,0,`<li class="gap ${w.kind==='gap'?'now':(w.kind==='session'&&w.i===5)||w.kind==='done'?'done':''}"><b>${w.kind==='gap'?'●':(w.kind==='session'&&w.i===5)||w.kind==='done'?'✓':'・'}</b><span>余白 7月9日〜12月15日（${GAPDAYS}日）</span></li>`);
+  $('log').innerHTML=rows.join('');
+}
+
+// --- 描く ---
+const dark=()=>root.dataset.theme!=='light';
+const ease=x=>x<=0?0:x>=1?1:1-Math.pow(1-x,2);
+// 線を引く速さは再生の速さに関係なく、目で追える速さ（実時間）にする
+const prog=(store,i,due,now,dur)=>{if(pt<due)return 0;if(store[i]===undefined)store[i]=now;return reduce?1:Math.min(1,(now-store[i])/dur)};
+function draw(now,pt){
+  const ink=dark()?'#c9ccd3':'#2D2C28';
+  ctx.fillStyle=dark()?'#131720':'#fbfaf6';ctx.fillRect(0,0,W,H);
+  ctx.lineCap='round';ctx.lineWidth=1.25;ctx.strokeStyle=dark()?'rgba(127,191,111,.8)':'rgba(104,178,92,.72)';
+  GR.forEach((g,i)=>{
+    const p=ease(prog(plan.rg,i,plan.gt[i],now,.6));if(p<=0)return;
+    const sway=reduce?0:Math.sin(now*1.8+g.phase)*.06;
+    ctx.beginPath();ctx.moveTo(g.x,g.y);ctx.lineTo(g.x+Math.cos(g.angle+sway)*g.len*p,g.y+Math.sin(g.angle+sway)*g.len*p);ctx.stroke();
+  });
+  ctx.lineWidth=.85;
+  BF.forEach((b,i)=>{
+    const p=prog(plan.rb,i,plan.bt[i],now,.9);if(p<=0)return;
+    const kick=now-b.kick,k=kick>0&&kick<1.6?Math.sin(kick*14)*.35*(1-kick/1.6):0;
+    const flutter=reduce?0:Math.sin(now*2.2+b.phase)*.05+k;
+    const f=ease(prog(plan.rf,i,plan.ft[i],now,1.4));
+    if(flying&&p>=1&&b.st==='rest')takeOff(b,now);
+    const fx=move(b,now);
+    ctx.save();ctx.translate(b.px,b.py);ctx.rotate(b.pa+(b.st==='rest'?flutter:0));
+    if(f>0){ctx.globalAlpha=f;ctx.fillStyle='rgba(252,232,134,.72)';eight(b,1,fx);ctx.fill();ctx.globalAlpha=1}
+    ctx.strokeStyle=ink;ctx.lineJoin='round';eight(b,p,fx);ctx.stroke();
+    ctx.restore();
+    if(p>=1&&!plan.rang.has(i)){plan.rang.add(i);ping(b.size>13?2:4,b.y)}
+  });
+}
+
+// --- 時計 ---
+let pt=0,speed=6,last=performance.now();
+const SPEEDS=[{k:6,n:'ふつう'},{k:1,n:'ゆっくり（1分＝1秒）'},{k:0,n:'止める'}];
+const sp=$('speed');
+sp.innerHTML=SPEEDS.map(s=>`<button data-k="${s.k}" aria-pressed="${s.k===6}">${s.n}</button>`).join('');
+function setSpeed(k){speed=k;sp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k))}
+sp.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpeed(+b.dataset.k)});
+function zero(){pt=0;plan=makePlan();lastKey='';setSpeed(6);setFly(false,true)}
+const flyBtn=$('fly');
+function setFly(on,instant){flying=on;flyBtn.setAttribute('aria-pressed',on);flyBtn.textContent=on?'とまらせる':'蝶を飛ばす';
+  if(!on){if(instant)BF.forEach(b=>{b.st='rest';b.px=b.x;b.py=b.y;b.pa=b.angle});else land(performance.now()/1000)}}
+flyBtn.addEventListener('click',()=>setFly(!flying,false));
+$('zero').addEventListener('click',zero);
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H,t=performance.now()/1000;
+  BF.forEach(b=>{if(Math.hypot(b.x-x,b.y-y)<70)b.kick=t+Math.hypot(b.x-x,b.y-y)/300});
+});
+const flip=$('flip'),turn=$('turn');
+turn.addEventListener('click',()=>{const on=!flip.classList.contains('on');flip.classList.toggle('on',on);turn.setAttribute('aria-pressed',on);turn.textContent=on?'表に戻す':'裏返す';$('back').setAttribute('aria-hidden',!on);$('front').setAttribute('aria-hidden',on)});
+
+// --- 音（描き終えた蝶と、届いた草で、やわらかい五音） ---
+let ac=null,sndOn=false,lastPing=0;
+const notes=[293.66,329.63,440,493.88,587.33];
+$('snd').addEventListener('click',e=>{
+  sndOn=!sndOn;e.currentTarget.setAttribute('aria-pressed',sndOn);
+  if(sndOn&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){sndOn=false;e.currentTarget.setAttribute('aria-pressed',false)}}
+  if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});
+});
+function ping(n,y){
+  if(!sndOn||!ac)return;const t=ac.currentTime;if(t-lastPing<.09)return;lastPing=t;
+  const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+  o.frequency.value=notes[n]/(y>H/2?2:1);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.045,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.2);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.3);
+}
+
+const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;
+function frame(ms){
+  const dt=Math.min(.1,(ms-last)/1000);last=ms;rdt=dt;
+  pt=Math.min(END+.01,pt+dt*speed);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  draw(ms/1000,pt);ui(where(pt));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(t=>{last=t;frame(t)});
+}
+</script>
+</body>
+</html>
